@@ -109,6 +109,18 @@ and run it by `echo -e "Hello\nBender" | com.revathskumar.bender`
 ### Using flatpak
 
 ```sh
+flatpak install flathub org.gnome.Sdk//49
+flatpak install flathub org.freedesktop.Sdk.Extension.node24
+```
+
+```sh
+./flatpak-env.sh
+npm run build
+echo -e "Hello\nBender" | ./bin/dev
+```
+
+
+```sh
 flatpak-builder --force-clean --user --install-deps-from=flathub --repo=repo --install builddir com.revathskumar.bender.yaml
 echo -e "Hello\nBender" | flatpak run com.revathskumar.bender
 ```

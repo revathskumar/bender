@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+
+# gjs -m "dist/main.js"
+npm run build;
+echo -e "Hello\nBender" | G_MESSAGES_DEBUG=all gjs -m dist/main.js
