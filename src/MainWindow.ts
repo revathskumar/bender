@@ -6,6 +6,7 @@ import GLib from "gi://GLib";
 import Gdk from "gi://Gdk";
 
 import { ContentListView, ListView } from "./ContentListView.js";
+import { ActionsListView, AListView } from "./ActionsListView.js";
 import { ActionsSidebar, IActions } from "./ActionsSidebar.js";
 import { ISearchBar, SearchBar } from "./SearchBar.js";
 import { ISearchFilter, SearchFilter } from "./SearchFilter.js";
@@ -16,6 +17,7 @@ import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
 
 export class MainWindow extends Adw.ApplicationWindow {
   listView: ListView;
+  actionsListView: AListView;
   sw: Gtk.ScrolledWindow;
   actionsSidebar: IActions | undefined;
   wrapper: Gtk.Box;
@@ -56,6 +58,16 @@ export class MainWindow extends Adw.ApplicationWindow {
     this.sw.set_vexpand(true);
     this.sw.set_child(this.listView);
 
+    this.actionsListView = new ActionsListView({}, this.searchFilter);
+    this.actionsListView.setItemsChangedCallback(this.#handleItemsChanged.bind(this));
+    this.actionsListView.setHandleKeyPress(this.#handleKeyPress.bind(this));
+
+    this.actionsListView.addItems(["Action 1", "Action 2", "Action 3"]);
+    const sw = new Gtk.ScrolledWindow();
+    sw.set_hexpand(true);
+    sw.set_vexpand(true);
+    sw.set_child(this.actionsListView);
+
     let emptyStatus = new Adw.StatusPage({
       iconName: "system-search",
       title: "No results found",
@@ -64,6 +76,7 @@ export class MainWindow extends Adw.ApplicationWindow {
 
     this.viewStack = new Adw.ViewStack();
     this.viewStack.add_named(this.sw, "list");
+    this.viewStack.add_named(sw, "actions_list");
     this.viewStack.add_named(emptyStatus, "empty_status");
     this.viewStack.set_visible_child_name("list");
 
@@ -121,6 +134,7 @@ export class MainWindow extends Adw.ApplicationWindow {
           this.actionsSidebar?.child_revealed
         ) {
           this.actionsSidebar?.hide();
+          this.viewStack.set_visible_child_name("list");
           this.listView.set_sensitive(true);
           return true;
         }
@@ -206,6 +220,7 @@ export class MainWindow extends Adw.ApplicationWindow {
 
   #handleKeyPress() {
     this.actionsSidebar?.show();
+    this.viewStack.set_visible_child_name("actions_list");
   }
 }
 
