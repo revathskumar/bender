@@ -8,8 +8,8 @@ import Pango from "gi://Pango?version=1.0";
 import { IListElem, ListElem } from "./ListElem.js";
 import { ISearchFilter } from "./SearchFilter.js";
 
-import OutputWriter from "./OutputWriter.js";
-import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
+// import OutputWriter from "./OutputWriter.js";
+// import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
 
 export class ListView extends Gtk.ListView {
   store: Gio.ListStore<IListElem>;
@@ -44,7 +44,7 @@ export class ListView extends Gtk.ListView {
     });
 
     this.model.connect("selection-changed", this.selectionChanged.bind(this));
-    this.connect("activate", this.activateEvent.bind(this));
+
 
     this.set_valign(Gtk.Align.FILL);
     this.set_halign(Gtk.Align.FILL);
@@ -140,22 +140,18 @@ export class ListView extends Gtk.ListView {
     item.set_child(box);
   }
 
-  activateEvent(widget: Gtk.ListView, position: number) {
-    console.debug("ContentListView : activate ", position);
+  activateItem(index: number): IListElem | null {
+    console.debug('ContentListView : activateItem ', index);
+    const item = this.model?.get_item(index);
 
-    const content = this.getContent(position);
-    if (!content) {
-      return true;
+    console.debug('ContentListView : activateItem ', item);
+    if (item) {
+      this.emit('activate', [index]);
+      return item as IListElem;
     }
-
-    const outWriter = new OutputWriter();
-    outWriter.write(replaceNonBreakingSpace(content));
-
-    const toplevel = this.get_native();
-    if (toplevel instanceof Gtk.Window) {
-      toplevel.close();
-    }
+    return null;
   }
+
   selectionChanged(widget: Gtk.SelectionModel) {
     const selection = widget.get_selection();
     // the the first value in the GtkBitset, that contain the index of the selection in the data model
@@ -176,9 +172,18 @@ export class ListView extends Gtk.ListView {
     return (this.model?.get_item(index) as IListElem)?.name || "";
   }
 
-  setItemsChangedCallback(callback: (count: number) => void) {
-    this.model?.connect(
-      "items-changed",
+  setNotifyPendingCallback(callback: (count: number, pending: number) => void) {
+    // with incremental filtering, if we listen to `items-changed` or `notify:n-items`
+    // on filter model, the event will trigger before the whole filtering is over
+    // and in pending state the count will be zero.
+    // this leads to flickering of Empty state.
+    // To avoid this flickering and making sure there is no pending items we
+    // listen to `notify:pending` and get the count of pending list as well before
+    // we set the empty state.
+    this.model?.get_model().connect(
+      // this.model?.connect(
+      // "items-changed",
+      "notify::pending",
       this.#handleItemsChanged.bind(this, callback),
     );
   }
@@ -190,14 +195,15 @@ export class ListView extends Gtk.ListView {
     );
   }
 
-  #handleItemsChanged(callback: (count: number) => void) {
+  #handleItemsChanged(callback: (count: number, pending: number) => void) {
     const count = this.model?.get_n_items();
-    // console.debug(
-    //   "🚀 ~ file: ContentListView.ts:135 ~ handleItemsChanged ~ count:",
-    //   count,
-    // );
-    if (typeof callback === "function" && count !== undefined) {
-      callback(count);
+    const pending = this.model?.get_model().get_pending();
+    console.debug(
+      "🚀 ~ file: ContentListView.ts:135 ~ handleItemsChanged ~ count:",
+      count, pending
+    );
+    if (typeof callback === "function" && count !== undefined && pending === 0) {
+      callback(count, pending);
     }
   }
 
@@ -207,9 +213,15 @@ export class ListView extends Gtk.ListView {
     keyval: number,
   ) {
     console.debug("🚀 ~ file: ContentListView.ts:58 ~ keyval:", keyval);
+    console.debug("🚀 ~ file: ContentListView.ts:58 ~ Gdk.KEY_space:", Gdk.KEY_space);
     const item = this.model?.get_item(0)
 
     if (keyval === Gdk.KEY_Right && typeof callback === "function" && item !== null) {
+      callback();
+      return true;
+    }
+    if (keyval === Gdk.KEY_space && typeof callback === "function" && item !== null) {
+      console.debug("🚀 ~ file: ContentListView.ts:58 ~ keyval:", keyval);
       callback();
       return true;
     }

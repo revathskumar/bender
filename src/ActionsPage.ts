@@ -1,0 +1,159 @@
+import Adw from "@girs/adw-1";
+// import Gio from "gi://Gio";
+import Gtk from "gi://Gtk?version=4.0";
+import GObject from "gi://GObject";
+// import Gdk from "gi://Gdk";
+// import Pango from "gi://Pango?version=1.0";
+
+import { IListElem, ListElem } from "./ListElem.js";
+import { ISearchBar, SearchBar } from "./SearchBar.js";
+import { ISearchFilter, SearchFilter } from "./SearchFilter.js";
+// import { ActionsListView, AListView } from "./ActionsListView.js";
+import Configuration from "./Configuration.js";
+import OutputWriter from "./OutputWriter.js";
+import { ContentListView, ListView } from "./ContentListView.js";
+
+import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
+// type Props = {
+//   configuration: Configuration,
+// };
+
+type ActionsPageProps =
+  Partial<Adw.NavigationPage.ConstructorProps> & {
+    configuration: Configuration,
+    outputWriter: OutputWriter,
+  };
+
+
+class ActionsPageBase extends Adw.NavigationPage {
+  #configuration: Configuration;
+  #outputWriter: OutputWriter;
+  // wrapper: Gtk.Box;
+  searchBar: ISearchBar;
+  searchFilter: ISearchFilter;
+  // actionsListView: AListView;
+  actionsListView: ListView;
+  constructor({ configuration, outputWriter, ...navigationPageProps }: ActionsPageProps) {
+    super(navigationPageProps);
+    // console.debug('ActionsPageBase : ', props.configuration);
+
+    this.#configuration = configuration;
+    this.#outputWriter = outputWriter;
+
+    const container = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
+    // this.wrapper = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL });
+
+    // this.searchFilter = new SearchFilter({}, this.searchBar);
+    const selectedText = new Gtk.Label({
+      label: `Hello Actions Page`,
+      hexpand: true,
+      halign: Gtk.Align.START,
+    });
+
+    container.append(selectedText);
+    this.searchBar = this.#buildSearchBar();
+    container.append(this.searchBar);
+    this.searchFilter = new SearchFilter({}, this.searchBar);
+
+    // const content = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
+    // content.set_margin_bottom(15);
+    // content.set_margin_top(15);
+    // content.set_margin_end(15);
+    // content.set_margin_start(15);
+
+
+    // this.actionsListView = new ActionsListView({}, this.searchFilter);
+    this.actionsListView = new ContentListView({}, this.searchFilter);
+    // this.actionsListView.setItemsChangedCallback(this.#handleItemsChanged.bind(this));
+    // this.actionsListView.setHandleKeyPress(this.#handleKeyPress.bind(this));
+    this.actionsListView.connect("activate", this.#handleListViewActivate.bind(this));
+
+    this.#getConfig();
+
+    const sw = new Gtk.ScrolledWindow();
+    sw.set_hexpand(true);
+    sw.set_vexpand(true);
+    sw.set_child(this.actionsListView);
+    // sw.set_margin_bottom(15);
+    // sw.set_margin_top(15);
+    // sw.set_margin_end(15);
+    // sw.set_margin_start(15);
+
+    container.append(sw);
+
+    this.set_child(container);
+
+  }
+
+  #handleListViewActivate(widget: ListView, position: number) {
+    console.debug("ContentListView : activate ", typeof position);
+
+    const content = widget.getContent(position);
+    if (!content) {
+      return true;
+    }
+
+    // const outWriter = new OutputWriter();
+    this.#outputWriter.write(replaceNonBreakingSpace(content));
+
+    const toplevel = this.get_native();
+    if (toplevel instanceof Gtk.Window) {
+      toplevel.close();
+    }
+  }
+
+  activateListItem(index: number) {
+    console.debug('Actions activateListItem ', index);
+    // const item = this.#listView.model?.get_item(index);
+    // if (item !== null) {
+    //   this.#listView.emit('activate', [index]);
+    // }
+    // return item;
+    return this.actionsListView.activateItem(index);
+  }
+
+  #buildSearchBar() {
+    const searchBar = new SearchBar({
+      escape_callback: () => {
+        const navigationView = (this.get_parent() as Adw.NavigationView);
+        // let actionsPage = navigationView.find_page("actions");
+        navigationView.pop();
+      },
+      activate_callback: (source: Gtk.SearchEntry) => {
+        this.activateListItem(0);
+        const toplevel = this.get_native();
+        if (toplevel instanceof Gtk.Window) {
+          toplevel.close();
+        }
+      }
+    });
+    // searchBar.setCapture(this);
+    searchBar.setCallbackForTextEntry(() => {
+      this.searchFilter.changed(Gtk.FilterChange.DIFFERENT);
+    });
+    return searchBar;
+  }
+
+  #getConfig() {
+    (async () => {
+      try {
+        // const configuration = new Configuration();
+        const config = await this.#configuration.getContents();
+        // this.actionsSidebar = new ActionsSidebar(this, config.actions);
+        this.actionsListView.addItems(config.actions.map(act => act.label));
+
+        // this.wrapper.append(this.actionsSidebar);
+      } catch (err) {
+        console.debug("getConfig in catch");
+        console.error(err);
+      }
+    })();
+  }
+}
+
+export const ActionsPage = GObject.registerClass(
+  {
+    GTypeName: "ActionsPage",
+  },
+  ActionsPageBase,
+);

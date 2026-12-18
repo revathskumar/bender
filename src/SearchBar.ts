@@ -1,17 +1,28 @@
 import Gtk from "gi://Gtk?version=4.0";
 import GObject from "gi://GObject";
 import Gdk from "gi://Gdk";
-import { MainWindow } from "./MainWindow.js";
+// import { MainWindow } from "./MainWindow.js";
+// import { AppWindow } from "./AppWindow.js";
+
+type SearchBarProps = Partial<Gtk.SearchBar.ConstructorProps> & {
+  escape_callback?: () => void
+  activate_callback?: (source: Gtk.SearchEntry) => void
+}
 
 export class ISearchBar extends Gtk.SearchBar {
   #entry: Gtk.SearchEntry;
   #searchText: string = "";
+  #escape_callback?: () => void;
+  #activate_callback?: (source: Gtk.SearchEntry) => void;
 
-  constructor(config: Partial<Gtk.SearchBar.ConstructorProps> = {}) {
-    super(config);
+  constructor({ escape_callback, activate_callback, ...props }: SearchBarProps = {}) {
+    super(props);
 
     const box = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL });
     box.set_spacing(10);
+
+    this.#escape_callback = escape_callback;
+    this.#activate_callback = activate_callback;
 
     // Add SearchEntry
     this.#entry = new Gtk.SearchEntry();
@@ -39,17 +50,20 @@ export class ISearchBar extends Gtk.SearchBar {
     this.#entry.connect("activate", this.#handleActivate);
   }
 
-  #handleActivate = (widget: Gtk.SearchEntry) => {
+  #handleActivate = (source: Gtk.SearchEntry) => {
     console.debug("SearchEntry : activate : ");
-
-    const toplevel = this.get_native();
-    if (toplevel instanceof MainWindow) {
-      const item = toplevel.listView.model?.get_item(0)
-      if (item !== null) {
-        toplevel.listView.emit('activate', [0]);
-        toplevel.close();
-      }
+    if (this.#activate_callback) {
+      this.#activate_callback(source);
     }
+
+    // const toplevel = this.get_native();
+    // if (toplevel instanceof AppWindow) {
+    //   const item = toplevel.listView.model?.get_item(0)
+    //   if (item !== null) {
+    //     toplevel.listView.emit('activate', [0]);
+    //     toplevel.close();
+    //   }
+    // }
   }
 
   #handleKeyPress = (_: Gtk.EventControllerKey, keyval: number) => {
@@ -61,10 +75,14 @@ export class ISearchBar extends Gtk.SearchBar {
         return true;
       }
 
-      const toplevel = this.get_native();
-      if (toplevel instanceof Gtk.Window) {
-        toplevel.close();
+      if (this.#escape_callback) {
+        this.#escape_callback();
       }
+
+      // const toplevel = this.get_native();
+      // if (toplevel instanceof Gtk.Window) {
+      //   toplevel.close();
+      // }
       return true;
     }
     return false;
