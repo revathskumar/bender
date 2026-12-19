@@ -103,6 +103,10 @@ export class ContentPageBase extends Adw.NavigationPage {
     }
   }
 
+  focusSearchBar() {
+    this.#searchBar.grabFocus();
+  }
+
   activateListItem(index: number) {
     return this.#listView.activateItem(index);
   }

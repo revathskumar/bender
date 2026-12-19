@@ -110,6 +110,11 @@ export class ActionsPageBase extends Adw.NavigationPage {
     }
   }
 
+
+  focusSearchBar() {
+    this.searchBar.grabFocus();
+  }
+
   setSelectedItem(item: IListElem) {
     this.#selectedItem = item;
     this.#selectedText.set_text(item.name);

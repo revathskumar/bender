@@ -14,7 +14,7 @@ import { Footer, IFooter } from "./Footer.js";
 import Configuration from "./Configuration.js";
 import OutputWriter from "./OutputWriter.js";
 import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
-import { ActionsPage } from "./ActionsPage.js";
+import { ActionsPage, ActionsPageBase } from "./ActionsPage.js";
 import { ContentPage, ContentPageBase } from "./ContentPage.js";
 import TextTransformer from "./TextTransformer.js";
 
@@ -90,6 +90,12 @@ export class AppWindowBase extends Adw.ApplicationWindow {
 
             this.close();
           }
+          return true;
+        }
+        if (keyval == Gdk.KEY_slash) {
+          console.debug("AppWindow : 47 (/) should focus to search");
+          const currentPage = this.#navigationView.get_visible_page() as ContentPageBase | ActionsPageBase | null
+          currentPage?.focusSearchBar();
           return true;
         }
         // if (!this.actionsSidebar?.get_child_revealed()) {
