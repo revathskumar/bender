@@ -14,20 +14,19 @@ import OutputWriter from "./OutputWriter.js";
 import { ContentListView, ListView } from "./ContentListView.js";
 
 import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
-// type Props = {
-//   configuration: Configuration,
-// };
+import TextTransformer from "./TextTransformer.js";
 
 type ActionsPageProps =
   Partial<Adw.NavigationPage.ConstructorProps> & {
     configuration: Configuration,
     outputWriter: OutputWriter,
+    textTransformer: TextTransformer
   };
 
-
-class ActionsPageBase extends Adw.NavigationPage {
+export class ActionsPageBase extends Adw.NavigationPage {
   #configuration: Configuration;
   #outputWriter: OutputWriter;
+  #textTransformer: TextTransformer;
   // wrapper: Gtk.Box;
   searchBar: ISearchBar;
   searchFilter: ISearchFilter;
@@ -35,12 +34,13 @@ class ActionsPageBase extends Adw.NavigationPage {
   actionsListView: ListView;
   #selectedItem?: IListElem;
   #selectedText: Gtk.Label;
-  constructor({ configuration, outputWriter, ...navigationPageProps }: ActionsPageProps) {
+  constructor({ configuration, outputWriter, textTransformer, ...navigationPageProps }: ActionsPageProps) {
     super(navigationPageProps);
     // console.debug('ActionsPageBase : ', props.configuration);
 
     this.#configuration = configuration;
     this.#outputWriter = outputWriter;
+    this.#textTransformer = textTransformer;
 
     const container = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     // this.wrapper = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL });
@@ -95,10 +95,11 @@ class ActionsPageBase extends Adw.NavigationPage {
   #handleListViewActivate(widget: ListView, position: number) {
     console.debug("ContentListView : activate ", typeof position);
 
-    const content = widget.getContent(position);
-    if (!content) {
+    const item = widget.getItem(position);
+    if (!item || !this.#selectedItem) {
       return true;
     }
+    const content = this.#textTransformer.transform(this.#selectedItem.name, item as ConfigAction);
 
     // const outWriter = new OutputWriter();
     this.#outputWriter.write(replaceNonBreakingSpace(content));
@@ -147,7 +148,7 @@ class ActionsPageBase extends Adw.NavigationPage {
         // const configuration = new Configuration();
         const config = await this.#configuration.getContents();
         // this.actionsSidebar = new ActionsSidebar(this, config.actions);
-        this.actionsListView.addItems(config.actions.map(act => act.label));
+        this.actionsListView.addItems(config.actions);
 
         // this.wrapper.append(this.actionsSidebar);
       } catch (err) {

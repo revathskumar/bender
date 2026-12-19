@@ -1,8 +1,8 @@
 import Adw from "@girs/adw-1";
-import Gio from "gi://Gio";
+// import Gio from "gi://Gio";
 import Gtk from "gi://Gtk?version=4.0";
 import GObject from "gi://GObject";
-import GLib from "gi://GLib";
+// import GLib from "gi://GLib";
 import Gdk from "gi://Gdk";
 
 import { ContentListView, ListView } from "./ContentListView.js";
@@ -16,11 +16,13 @@ import OutputWriter from "./OutputWriter.js";
 import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
 import { ActionsPage } from "./ActionsPage.js";
 import { ContentPage, ContentPageBase } from "./ContentPage.js";
+import TextTransformer from "./TextTransformer.js";
 
 export class AppWindowBase extends Adw.ApplicationWindow {
   #configuration: Configuration;
   #navigationView: Adw.NavigationView;
   #outputWriter: OutputWriter;
+  #textTransformer: TextTransformer;
 
   constructor(config: Partial<Adw.ApplicationWindow.ConstructorProps>) {
     const title = config?.title || "";
@@ -35,10 +37,12 @@ export class AppWindowBase extends Adw.ApplicationWindow {
 
     this.#configuration = new Configuration();
     this.#outputWriter = new OutputWriter();
+    this.#textTransformer = new TextTransformer();
 
     const actionsPage = new ActionsPage({
       configuration: this.#configuration,
       outputWriter: this.#outputWriter,
+      textTransformer: this.#textTransformer,
       title: "Actions",
       tag: "actions",
     });

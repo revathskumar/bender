@@ -56,7 +56,7 @@ export class ListView extends Gtk.ListView {
     this.add_controller(this.#keyController);
   }
 
-  addItems(contentArray: string[] = []) {
+  addItems<T = { name: string }>(contentArray: T[] = []) {
     for (let index = 0; index < contentArray.length; index++) {
       const element = contentArray[index];
       this.add(new ListElem(element));

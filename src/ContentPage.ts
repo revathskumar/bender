@@ -165,7 +165,7 @@ export class ContentPageBase extends Adw.NavigationPage {
           console.debug(`${clipboardList.length} items found`);
 
           this.#totalItemsCount = clipboardList.length;
-          this.#listView.addItems(clipboardList);
+          this.#listView.addItems(clipboardList.map(name => ({ name })));
         },
       );
     }
@@ -185,6 +185,11 @@ export class ContentPageBase extends Adw.NavigationPage {
 
   #handleKeyPress() {
     const navigationView = (this.get_parent() as Adw.NavigationView);
+    let actionsPage = navigationView.find_page("actions") as ActionsPageBase | null;
+    const item = this.#listView.getSelectedItem();
+    if (item) {
+      actionsPage?.setSelectedItem(item);
+    }
     navigationView.push_by_tag("actions");
     console.debug("stack visible child : ", this.#viewStack.get_visible_child_name());
   }
