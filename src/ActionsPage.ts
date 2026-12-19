@@ -3,7 +3,7 @@ import Adw from "@girs/adw-1";
 import Gtk from "gi://Gtk?version=4.0";
 import GObject from "gi://GObject";
 // import Gdk from "gi://Gdk";
-// import Pango from "gi://Pango?version=1.0";
+import Pango from "gi://Pango?version=1.0";
 
 import { IListElem, ListElem } from "./ListElem.js";
 import { ISearchBar, SearchBar } from "./SearchBar.js";
@@ -33,6 +33,8 @@ class ActionsPageBase extends Adw.NavigationPage {
   searchFilter: ISearchFilter;
   // actionsListView: AListView;
   actionsListView: ListView;
+  #selectedItem?: IListElem;
+  #selectedText: Gtk.Label;
   constructor({ configuration, outputWriter, ...navigationPageProps }: ActionsPageProps) {
     super(navigationPageProps);
     // console.debug('ActionsPageBase : ', props.configuration);
@@ -44,13 +46,18 @@ class ActionsPageBase extends Adw.NavigationPage {
     // this.wrapper = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL });
 
     // this.searchFilter = new SearchFilter({}, this.searchBar);
-    const selectedText = new Gtk.Label({
-      label: `Hello Actions Page`,
+    this.#selectedText = new Gtk.Label({
+      label: ``,
       hexpand: true,
       halign: Gtk.Align.START,
+      ellipsize: Pango.EllipsizeMode.END,
+      marginTop: 5,
+      marginStart: 10,
+      marginEnd: 5,
+      marginBottom: 5,
     });
 
-    container.append(selectedText);
+    container.append(this.#selectedText);
     this.searchBar = this.#buildSearchBar();
     container.append(this.searchBar);
     this.searchFilter = new SearchFilter({}, this.searchBar);
@@ -102,13 +109,13 @@ class ActionsPageBase extends Adw.NavigationPage {
     }
   }
 
+  setSelectedItem(item: IListElem) {
+    this.#selectedItem = item;
+    this.#selectedText.set_text(item.name);
+  }
+
   activateListItem(index: number) {
     console.debug('Actions activateListItem ', index);
-    // const item = this.#listView.model?.get_item(index);
-    // if (item !== null) {
-    //   this.#listView.emit('activate', [index]);
-    // }
-    // return item;
     return this.actionsListView.activateItem(index);
   }
 

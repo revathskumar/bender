@@ -161,6 +161,16 @@ export class ListView extends Gtk.ListView {
     console.debug(`Selection changed : ${ndx} : ${widget.is_selected(ndx)}`);
   }
 
+  getSelectedItem(): IListElem | null {
+    if (this.#selectedIndex >= 0) {
+      return (this.model?.get_item(this.#selectedIndex) as IListElem);
+    }
+    return null;
+  }
+  getItem(index: number): IListElem | null {
+    return (this.model?.get_item(index) as IListElem);
+  }
+
   getSelectedContent() {
     if (this.#selectedIndex >= 0) {
       return (this.model?.get_item(this.#selectedIndex) as IListElem)?.name;

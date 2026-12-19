@@ -11,10 +11,7 @@ import { Footer, IFooter } from "./Footer.js";
 import Configuration from "./Configuration.js";
 import OutputWriter from "./OutputWriter.js";
 import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
-import { ActionsPage } from "./ActionsPage.js";
-// type Props = {
-//   configuration: Configuration,
-// };
+import { ActionsPage, ActionsPageBase } from "./ActionsPage.js";
 
 type ContentPageProps =
   Partial<Adw.NavigationPage.ConstructorProps> & {
