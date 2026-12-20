@@ -57,8 +57,6 @@ export class AppWindowBase extends Adw.ApplicationWindow {
     this.#navigationView.add(contentPage);
     this.#navigationView.add(actionsPage);
 
-    this.#navigationView.pop_to_tag("content");
-
     this.set_content(this.#navigationView);
 
     // Create a Key Event Controller for the window
