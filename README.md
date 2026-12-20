@@ -4,7 +4,7 @@
 
 ## Demo
 
-![demo](/images/adwaita-demo.gif)
+![demo](/images/bender-1.4-dark.gif)
 
 ## Usage
 
