@@ -19,17 +19,19 @@ import { Footer } from "./Footer.js";
 import type { AppWindowBase } from "./AppWindow.js";
 import type { IPreviewTextBase } from "./PreviewText.js";
 import { PreviewText } from "./PreviewText.js";
+import { NavigationPage } from "./pages/NavigationPage.js";
 
 type ActionsPageProps =
   Partial<Adw.NavigationPage.ConstructorProps> & {
     configuration: Configuration,
-    outputWriter: OutputWriter,
+    // outputWriter: OutputWriter,
     textTransformer: TextTransformer
   };
 
-export class ActionsPageBase extends Adw.NavigationPage {
+// export class ActionsPageBase extends Adw.NavigationPage {
+export class ActionsPageBase extends NavigationPage {
   #configuration: Configuration;
-  #outputWriter: OutputWriter;
+  // #outputWriter: OutputWriter;
   #textTransformer: TextTransformer;
   // wrapper: Gtk.Box;
   searchBar: ISearchBar;
@@ -39,12 +41,12 @@ export class ActionsPageBase extends Adw.NavigationPage {
   #selectedItem?: IListElem;
   #selectedText: Gtk.Label;
   #previewText: IPreviewTextBase;
-  constructor({ configuration, outputWriter, textTransformer, ...navigationPageProps }: ActionsPageProps) {
+  constructor({ configuration, textTransformer, ...navigationPageProps }: ActionsPageProps) {
     super(navigationPageProps);
     // console.debug('ActionsPageBase : ', props.configuration);
 
     this.#configuration = configuration;
-    this.#outputWriter = outputWriter;
+    // this.#outputWriter = outputWriter;
     this.#textTransformer = textTransformer;
 
     const toolbarView = new Adw.ToolbarView();
@@ -161,12 +163,9 @@ export class ActionsPageBase extends Adw.NavigationPage {
     const content = this.#textTransformer.transform(this.#selectedItem.name, item as ConfigAction);
 
     // const outWriter = new OutputWriter();
-    this.#outputWriter.write(replaceNonBreakingSpace(content));
+    this.outputWriter.write(replaceNonBreakingSpace(content));
 
-    const toplevel = this.get_native();
-    if (toplevel instanceof Gtk.Window) {
-      toplevel.close();
-    }
+    this.toplevelClose();
   }
 
   focusSearchBar() {
@@ -192,10 +191,7 @@ export class ActionsPageBase extends Adw.NavigationPage {
       },
       activate_callback: (source: Gtk.SearchEntry) => {
         this.activateListItem(0);
-        const toplevel = this.get_native();
-        if (toplevel instanceof Gtk.Window) {
-          toplevel.close();
-        }
+        this.toplevelClose()
       }
     });
     // searchBar.setCapture(this);

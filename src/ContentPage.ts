@@ -9,20 +9,22 @@ import { ISearchBar, SearchBar } from "./SearchBar.js";
 import { ISearchFilter, SearchFilter } from "./SearchFilter.js";
 import { Footer, IFooter } from "./Footer.js";
 import Configuration from "./Configuration.js";
-import OutputWriter from "./OutputWriter.js";
+// import OutputWriter from "./OutputWriter.js";
 import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
 import { ActionsPage, ActionsPageBase } from "./ActionsPage.js";
+import { NavigationPage } from "./pages/NavigationPage.js";
 
 type ContentPageProps =
   Partial<Adw.NavigationPage.ConstructorProps> & {
     configuration: Configuration,
-    outputWriter: OutputWriter,
+    // outputWriter: OutputWriter,
   };
 
 
-export class ContentPageBase extends Adw.NavigationPage {
+// export class ContentPageBase extends Adw.NavigationPage {
+export class ContentPageBase extends NavigationPage {
   #configuration: Configuration;
-  #outputWriter: OutputWriter;
+  // #outputWriter: OutputWriter;
   #listView: ListView;
   // actionsListView: AListView;
   #sw: Gtk.ScrolledWindow;
@@ -34,12 +36,12 @@ export class ContentPageBase extends Adw.NavigationPage {
   #totalItemsCount: number = 0;
   #viewStack: Adw.ViewStack;
 
-  constructor({ configuration, outputWriter, ...navigationPageProps }: ContentPageProps) {
+  constructor({ configuration, ...navigationPageProps }: ContentPageProps) {
     super(navigationPageProps);
     console.debug('ContentPageBase : ', configuration);
 
     this.#configuration = configuration;
-    this.#outputWriter = outputWriter;
+    // this.#outputWriter = outputWriter;
 
     const toolbarView = new Adw.ToolbarView();
     this.#footer = new Footer();
@@ -99,12 +101,9 @@ export class ContentPageBase extends Adw.NavigationPage {
     }
 
     // const outWriter = new OutputWriter();
-    this.#outputWriter.write(replaceNonBreakingSpace(content));
+    this.outputWriter.write(replaceNonBreakingSpace(content));
 
-    const toplevel = this.get_native();
-    if (toplevel instanceof Gtk.Window) {
-      toplevel.close();
-    }
+    this.toplevelClose();
   }
 
   focusSearchBar() {
@@ -118,17 +117,11 @@ export class ContentPageBase extends Adw.NavigationPage {
   #buildSearchBar() {
     const searchBar = new SearchBar({
       escape_callback: () => {
-        const toplevel = this.get_native();
-        if (toplevel instanceof Gtk.Window) {
-          toplevel.close();
-        }
+        this.toplevelClose();
       },
       activate_callback: (source: Gtk.SearchEntry) => {
         this.activateListItem(0);
-        const toplevel = this.get_native();
-        if (toplevel instanceof Gtk.Window) {
-          toplevel.close();
-        }
+        this.toplevelClose();
       }
     });
     // searchBar.setCapture(this);
