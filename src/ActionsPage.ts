@@ -15,6 +15,7 @@ import { ContentListView, ListView } from "./ContentListView.js";
 
 import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
 import TextTransformer from "./TextTransformer.js";
+import { Footer } from "./Footer.js";
 
 type ActionsPageProps =
   Partial<Adw.NavigationPage.ConstructorProps> & {
@@ -41,6 +42,10 @@ export class ActionsPageBase extends Adw.NavigationPage {
     this.#configuration = configuration;
     this.#outputWriter = outputWriter;
     this.#textTransformer = textTransformer;
+
+    const toolbarView = new Adw.ToolbarView();
+    const footer = new Footer();
+    toolbarView.add_bottom_bar(footer);
 
     const container = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     // this.wrapper = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL });
@@ -88,8 +93,8 @@ export class ActionsPageBase extends Adw.NavigationPage {
 
     container.append(sw);
 
-    this.set_child(container);
-
+    toolbarView.set_content(container)
+    this.set_child(toolbarView);
   }
 
   #handleListViewActivate(widget: ListView, position: number) {

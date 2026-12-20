@@ -41,6 +41,10 @@ export class ContentPageBase extends Adw.NavigationPage {
     this.#configuration = configuration;
     this.#outputWriter = outputWriter;
 
+    const toolbarView = new Adw.ToolbarView();
+    this.#footer = new Footer();
+    toolbarView.add_bottom_bar(this.#footer);
+
     const container = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     this.#wrapper = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL });
 
@@ -82,9 +86,9 @@ export class ContentPageBase extends Adw.NavigationPage {
     this.#wrapper.append(content);
 
     container.append(this.#wrapper);
-    this.#footer = new Footer();
-    container.append(this.#footer);
-    this.set_child(container);
+
+    toolbarView.set_content(container)
+    this.set_child(toolbarView);
   }
   #handleListViewActivate(widget: ListView, position: number) {
     console.debug("ContentListView : activate ", position);
