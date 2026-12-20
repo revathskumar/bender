@@ -1,10 +1,10 @@
 app-id: com.revathskumar.bender
 runtime: org.gnome.Platform
-runtime-version: "49"
+runtime-version: "51"
 sdk: org.gnome.Sdk
 command: com.revathskumar.bender
 sdk-extensions:
-  - org.freedesktop.Sdk.Extension.node24
+  - org.freedesktop.Sdk.Extension.node26
   - org.freedesktop.Sdk.Extension.typescript
 
 finish-args:
@@ -26,7 +26,7 @@ modules:
   - name: bender
     buildsystem: meson
     build-options:
-      append-path: "/usr/lib/sdk/typescript/bin:/usr/lib/sdk/node24/bin"
+      append-path: "/usr/lib/sdk/typescript/bin:/usr/lib/sdk/node26/bin"
     config-opts:
       - --buildtype=release
     sources:

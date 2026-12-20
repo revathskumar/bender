@@ -109,8 +109,8 @@ and run it by `echo -e "Hello\nBender" | com.revathskumar.bender`
 ### Using flatpak
 
 ```sh
-flatpak install flathub org.gnome.Sdk//49
-flatpak install flathub org.freedesktop.Sdk.Extension.node24
+flatpak install flathub org.gnome.Sdk//51
+flatpak install flathub org.freedesktop.Sdk.Extension.node26
 ```
 
 ```sh
