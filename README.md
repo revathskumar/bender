@@ -55,10 +55,11 @@ use pipe(`|`) to use mulitple actions
 
 ## Key bindings
 
-* `ESC` - close the window
+* `ESC` - close the window (from content list)
 * `ENTER` - Apply the focused action (print the output to stdout & close the window)
-* `RIGHT ARROW` - Open the actions sidebar
-* `LEFT ARROW` - Close the actions sidebar
+* `RIGHT ARROW` - Open the actions on selected item
+* `ESC` - Close the actions page (from actions list)
+* `/` - `slash` - Focus to search bar
 * `any alphanumeric` - search & filter the list
 * `UP/DOWN ARROWS` -
     * navigate through the list (when the actions sidebar is closed)
