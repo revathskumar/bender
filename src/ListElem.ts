@@ -13,10 +13,10 @@ export class IListElem extends GObject.Object {
   label = "";
   action?: string;
 
-  constructor({ name = "", label, action }: ListElemProps) {
+  constructor({ name = "", label = "", action }: ListElemProps) {
     super();
     this.name = name;
-    this.label = label || name.substring(0, 80);
+    this.label = label;
     this.action = action;
   }
 

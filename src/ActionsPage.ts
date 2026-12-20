@@ -15,6 +15,7 @@ import { ContentListView, ListView } from "./ContentListView.js";
 
 import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
 import TextTransformer from "./TextTransformer.js";
+import { Footer } from "./Footer.js";
 
 type ActionsPageProps =
   Partial<Adw.NavigationPage.ConstructorProps> & {
@@ -42,8 +43,19 @@ export class ActionsPageBase extends Adw.NavigationPage {
     this.#outputWriter = outputWriter;
     this.#textTransformer = textTransformer;
 
+    const toolbarView = new Adw.ToolbarView();
+    const footer = new Footer();
+    toolbarView.add_bottom_bar(footer);
+
     const container = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
-    // this.wrapper = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL });
+    const contentRow = new Gtk.Box({
+      orientation: Gtk.Orientation.HORIZONTAL,
+      spacing: 5,
+      marginTop: 5,
+      marginStart: 10,
+      marginEnd: 5,
+      marginBottom: 5,
+    });
 
     // this.searchFilter = new SearchFilter({}, this.searchBar);
     this.#selectedText = new Gtk.Label({
@@ -51,13 +63,19 @@ export class ActionsPageBase extends Adw.NavigationPage {
       hexpand: true,
       halign: Gtk.Align.START,
       ellipsize: Pango.EllipsizeMode.END,
-      marginTop: 5,
-      marginStart: 10,
-      marginEnd: 5,
-      marginBottom: 5,
     });
 
-    container.append(this.#selectedText);
+    const image = new Gtk.Image({
+      icon_name: 'com.revathskumar.bender-symbolic',
+      pixel_size: 24,
+      accessible_role: Gtk.AccessibleRole.PRESENTATION,
+      // marginEnd: 5,
+    });
+
+    contentRow.append(image);
+    contentRow.append(this.#selectedText);
+    container.append(contentRow);
+
     this.searchBar = this.#buildSearchBar();
     container.append(this.searchBar);
     this.searchFilter = new SearchFilter({}, this.searchBar);
@@ -88,8 +106,8 @@ export class ActionsPageBase extends Adw.NavigationPage {
 
     container.append(sw);
 
-    this.set_child(container);
-
+    toolbarView.set_content(container)
+    this.set_child(toolbarView);
   }
 
   #handleListViewActivate(widget: ListView, position: number) {

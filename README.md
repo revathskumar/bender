@@ -73,7 +73,7 @@ use pipe(`|`) to use mulitple actions
 
 * libgtk4
 * libadwaita
-* gjs - 1.74.2
+* gjs - 1.90.2
 * meson - 1.0.1
 
 ```sh
@@ -84,6 +84,7 @@ sudo apt install libgtk-4-1 libgtk-4-dev libadwaita-1-dev
 npm i
 npm run build
 echo -e "Hello\nBender" | G_MESSAGES_DEBUG=all ./bin/bender
+# use `GTK_DEBUG=interactive` to open the debugger
 ```
 
 ## Build & Install
@@ -124,6 +125,21 @@ echo -e "Hello\nBender" | ./bin/dev
 ```sh
 flatpak-builder --force-clean --user --install-deps-from=flathub --repo=repo --install builddir com.revathskumar.bender.yaml
 echo -e "Hello\nBender" | flatpak run com.revathskumar.bender
+```
+
+
+```sh
+# flatpak development/debug shell
+flatpak-builder --run \
+  --socket=wayland \
+  --socket=fallback-x11 \
+  --env=WAYLAND_DISPLAY="$WAYLAND_DISPLAY" \
+  --env=XDG_SESSION_TYPE="$XDG_SESSION_TYPE" \
+  builddir com.revathskumar.bender.yaml sh  
+```
+
+```sh
+echo -e "Hello\nBender" | valgrind --leak-check=full --track-origins=yes --show-leak-kinds=all --log-file="valgrind.log" /app/bin/com.revathskumar.bender
 ```
 
 ### Flatpak Permission
