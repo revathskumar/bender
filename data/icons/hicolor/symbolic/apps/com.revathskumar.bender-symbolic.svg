@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="512"
+   height="512"
+   viewBox="0 0 853.33333 853.33333"
+   version="2.0"
+   id="svg1"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   standalone="no"
+   sodipodi:docname="bender-1.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="px"
+     inkscape:zoom="0.74804688"
+     inkscape:cx="40.772846"
+     inkscape:cy="188.49086"
+     inkscape:window-width="1920"
+     inkscape:window-height="1045"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1"
+     inkscape:window-x="0"
+     inkscape:window-y="0" />
+  <defs
+     id="defs1">
+    <inkscape:perspective
+       sodipodi:type="inkscape:persp3d"
+       inkscape:vp_x="69.912968 : 497.68923 : 1"
+       inkscape:vp_y="0 : 1000 : 0"
+       inkscape:vp_z="923.2463 : 497.68923 : 1"
+       inkscape:persp3d-origin="496.57964 : 355.467 : 1"
+       id="perspective1" />
+    <filter
+       inkscape:label="Metallized Paint"
+       inkscape:menu="Materials"
+       inkscape:menu-tooltip="Metallized effect with a soft lighting, slightly translucent at the edges"
+       style="color-interpolation-filters:sRGB;"
+       id="filter39"
+       x="-0.14310497"
+       y="-0.038328354"
+       width="1.2862099"
+       height="1.0766567">
+      <feGaussianBlur
+         stdDeviation="1"
+         result="result1"
+         id="feGaussianBlur34" />
+      <feComposite
+         in="result1"
+         in2="result1"
+         result="result4"
+         operator="in"
+         id="feComposite34" />
+      <feBlend
+         in="result1"
+         mode="screen"
+         result="result5"
+         in2="result4"
+         id="feBlend34" />
+      <feGaussianBlur
+         stdDeviation="8"
+         result="result6"
+         in="result5"
+         id="feGaussianBlur35" />
+      <feComposite
+         operator="atop"
+         in="result6"
+         in2="result5"
+         result="result8"
+         id="feComposite35" />
+      <feComposite
+         operator="in"
+         result="fbSourceGraphic"
+         in="result6"
+         in2="result8"
+         id="feComposite36" />
+      <feGaussianBlur
+         result="result0"
+         in="fbSourceGraphic"
+         stdDeviation="2.5"
+         id="feGaussianBlur36" />
+      <feSpecularLighting
+         specularExponent="45"
+         specularConstant="1.5"
+         surfaceScale="1"
+         lighting-color="rgb(255,255,255)"
+         result="result1"
+         in="result0"
+         id="feSpecularLighting36">
+        <fePointLight
+           z="21000"
+           y="-9000"
+           x="-6000"
+           id="fePointLight36" />
+      </feSpecularLighting>
+      <feComposite
+         operator="in"
+         result="result2"
+         in="result1"
+         in2="fbSourceGraphic"
+         id="feComposite37" />
+      <feComposite
+         k3="1"
+         k2="1"
+         operator="arithmetic"
+         result="result4"
+         in="fbSourceGraphic"
+         in2="result2"
+         id="feComposite38" />
+      <feComposite
+         operator="in"
+         in="result9"
+         in2="result4"
+         result="result91"
+         id="feComposite39" />
+      <feBlend
+         mode="multiply"
+         in2="result91"
+         id="feBlend39" />
+    </filter>
+    <filter
+       inkscape:label="Metallized Paint"
+       inkscape:menu="Materials"
+       inkscape:menu-tooltip="Metallized effect with a soft lighting, slightly translucent at the edges"
+       style="color-interpolation-filters:sRGB;"
+       id="filter60"
+       x="-0.076948454"
+       y="-0.038328354"
+       width="1.1538969"
+       height="1.0766567">
+      <feGaussianBlur
+         stdDeviation="1"
+         result="result1"
+         id="feGaussianBlur55" />
+      <feComposite
+         in="result1"
+         in2="result1"
+         result="result4"
+         operator="in"
+         id="feComposite55" />
+      <feBlend
+         in="result1"
+         mode="screen"
+         result="result5"
+         in2="result4"
+         id="feBlend55" />
+      <feGaussianBlur
+         stdDeviation="8"
+         result="result6"
+         in="result5"
+         id="feGaussianBlur56" />
+      <feComposite
+         operator="atop"
+         in="result6"
+         in2="result5"
+         result="result8"
+         id="feComposite56" />
+      <feComposite
+         operator="in"
+         result="fbSourceGraphic"
+         in="result6"
+         in2="result8"
+         id="feComposite57" />
+      <feGaussianBlur
+         result="result0"
+         in="fbSourceGraphic"
+         stdDeviation="2.5"
+         id="feGaussianBlur57" />
+      <feSpecularLighting
+         specularExponent="45"
+         specularConstant="1.5"
+         surfaceScale="1"
+         lighting-color="rgb(255,255,255)"
+         result="result1"
+         in="result0"
+         id="feSpecularLighting57">
+        <fePointLight
+           z="21000"
+           y="-9000"
+           x="-6000"
+           id="fePointLight57" />
+      </feSpecularLighting>
+      <feComposite
+         operator="in"
+         result="result2"
+         in="result1"
+         in2="fbSourceGraphic"
+         id="feComposite58" />
+      <feComposite
+         k3="1"
+         k2="1"
+         operator="arithmetic"
+         result="result4"
+         in="fbSourceGraphic"
+         in2="result2"
+         id="feComposite59" />
+      <feComposite
+         operator="in"
+         in="result9"
+         in2="result4"
+         result="result91"
+         id="feComposite60" />
+      <feBlend
+         mode="multiply"
+         in2="result91"
+         id="feBlend60" />
+    </filter>
+  </defs>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <g
+       id="g60"
+       transform="matrix(1.4206153,0,0,1.104153,-171.63749,13.177538)">
+      <path
+         d="m 432.11488,398.33559 v 241.85494 l -88.28635,-18.25049 c -43.34188,-8.96179 -74.24849,-22.57209 -92.7176,-40.22697 -18.4691,-17.07312 -27.70365,-40.83089 -27.70365,-71.88552 0,-32.15443 9.72541,-55.96483 29.18073,-72.13485 19.45532,-17.35292 49.86883,-28.17356 91.24052,-31.74166 z m 0,-271.47734 v 198.96574 l -86.80927,15.11178 c -35.95424,6.25802 -61.93426,4.01688 -77.94231,-6.24971 -16.25237,-9.57126 -24.37967,-28.31485 -24.37967,-56.71834 0,-25.67756 8.00403,-47.16094 24.01208,-64.8823 15.75925,-18.19231 41.8648,-35.06321 78.3099,-50.19438 z M 507.10079,15.665478 343.82853,97.958875 C 287.435,126.38176 243.96985,159.55565 213.43306,195.85993 c -30.53678,34.14347 -45.80517,68.5335 -45.80517,104.79346 0,27.44221 8.1273,47.34378 24.37967,60.38617 16.00805,13.99813 40.14116,21.26176 72.40158,21.46122 -36.20079,9.67098 -64.52083,26.54187 -84.96013,49.89795 -20.68584,21.6496 -31.02989,47.37979 -31.02989,78.33469 0,39.27124 16.37565,72.2983 49.12917,100.90402 32.75352,30.81639 81.51285,56.70172 146.28024,75.84977 l 163.27226,48.27181 z"
+         id="text18"
+         style="font-size:280px;line-height:1.25;font-family:Monospace;-inkscape-font-specification:Monospace;fill:#000000;stroke-width:4.15307"
+         aria-label="B" />
+      <path
+         d="M 541.44248,364.65935 V 111.34384 l 47.47277,17.53022 c 23.3038,8.6072 39.92375,23.31452 49.85538,43.83108 9.93162,20.40852 14.89632,49.71789 14.89632,88.22453 0,39.8696 -5.23142,68.23431 -15.69202,85.43764 -10.46059,17.93467 -26.81382,25.86593 -49.05968,23.45027 z m 0,284.34244 V 440.60608 l 46.67708,1.42391 c 19.33428,0.59007 33.30266,8.95072 41.90962,24.84925 8.74145,15.59103 13.10993,40.54555 13.10993,75.09903 0,31.23747 -4.30348,54.38577 -12.91044,69.65546 -8.47472,15.51623 -22.51035,25.17891 -42.10911,28.78302 z m -40.32048,87.47933 87.79325,-23.09014 c 30.32385,-7.97558 53.69489,-27.81619 70.11536,-58.7434 16.41822,-29.89389 24.62846,-68.30634 24.62846,-116.00748 0,-36.10759 -4.36848,-64.55264 -13.10993,-85.66204 -8.60696,-21.54155 -21.5824,-35.72529 -38.93081,-42.39054 19.46653,-4.70945 34.69457,-20.5221 45.68414,-47.10276 11.12405,-25.56952 16.68495,-58.90131 16.68495,-100.54666 0,-52.83443 -8.8042,-96.01173 -26.41709,-130.40453 C 649.95968,97.251517 623.73982,71.371731 588.91525,55.755765 L 501.122,16.387575 Z"
+         id="text18-3"
+         style="font-size:280px;line-height:1.25;font-family:Monospace;-inkscape-font-specification:Monospace;fill:#666666;stroke-width:4.15307"
+         aria-label="B" />
+    </g>
+  </g>
+</svg>
