@@ -134,7 +134,7 @@ export class ListView extends Gtk.ListView {
       shortcut.set_accelerator(`<Control>0`)
     }
 
-    content?.set_text(data.label || "");
+    content?.set_text(data.label || data.name || "");
     content?.set_tooltip_text(data.name || "");
 
     item.set_child(box);
