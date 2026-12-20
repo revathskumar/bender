@@ -1,10 +1,10 @@
 import Gio from "gi://Gio";
 import Gtk from "gi://Gtk?version=4.0";
-import Gdk from "gi://Gdk";
+// import Gdk from "gi://Gdk";
 import Adw from "gi://Adw?version=1";
 import GObject from "gi://GObject";
 
-import { Window as MainWindow } from "./MainWindow.js";
+// import { Window as MainWindow } from "./MainWindow.js";
 import { AppWindow } from "./AppWindow.js";
 
 class _Application extends Adw.Application {
