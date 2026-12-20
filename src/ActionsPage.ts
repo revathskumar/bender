@@ -8,35 +8,30 @@ import Pango from "gi://Pango?version=1.0";
 import { IListElem, ListElem } from "./ListElem.js";
 import { ISearchBar, SearchBar } from "./SearchBar.js";
 import { ISearchFilter, SearchFilter } from "./SearchFilter.js";
-// import { ActionsListView, AListView } from "./ActionsListView.js";
 import Configuration from "./Configuration.js";
 import OutputWriter from "./OutputWriter.js";
 import { ContentListView, ListView } from "./ContentListView.js";
 
 import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
 import TextTransformer from "./TextTransformer.js";
-import { Footer } from "./Footer.js";
 import type { AppWindowBase } from "./AppWindow.js";
 import type { IPreviewTextBase } from "./PreviewText.js";
 import { PreviewText } from "./PreviewText.js";
-import { NavigationPage } from "./pages/NavigationPage.js";
+import { ListViewPage, IListViewPageBaseProps } from "./pages/ListViewPage.js";
 
 type ActionsPageProps =
-  Partial<Adw.NavigationPage.ConstructorProps> & {
+  Partial<IListViewPageBaseProps> & {
     configuration: Configuration,
-    // outputWriter: OutputWriter,
     textTransformer: TextTransformer
   };
 
 // export class ActionsPageBase extends Adw.NavigationPage {
-export class ActionsPageBase extends NavigationPage {
+export class ActionsPageBase extends ListViewPage {
   #configuration: Configuration;
-  // #outputWriter: OutputWriter;
   #textTransformer: TextTransformer;
   // wrapper: Gtk.Box;
   searchBar: ISearchBar;
   searchFilter: ISearchFilter;
-  // actionsListView: AListView;
   actionsListView: ListView;
   #selectedItem?: IListElem;
   #selectedText: Gtk.Label;
@@ -46,12 +41,7 @@ export class ActionsPageBase extends NavigationPage {
     // console.debug('ActionsPageBase : ', props.configuration);
 
     this.#configuration = configuration;
-    // this.#outputWriter = outputWriter;
     this.#textTransformer = textTransformer;
-
-    const toolbarView = new Adw.ToolbarView();
-    const footer = new Footer();
-    toolbarView.add_bottom_bar(footer);
 
     const container = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     const contentRow = new Gtk.Box({
@@ -75,7 +65,6 @@ export class ActionsPageBase extends NavigationPage {
       icon_name: 'com.revathskumar.bender-symbolic',
       pixel_size: 24,
       accessible_role: Gtk.AccessibleRole.PRESENTATION,
-      // marginEnd: 5,
     });
 
     contentRow.append(image);
@@ -86,17 +75,7 @@ export class ActionsPageBase extends NavigationPage {
     container.append(this.searchBar);
     this.searchFilter = new SearchFilter({}, this.searchBar);
 
-    // const content = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
-    // content.set_margin_bottom(15);
-    // content.set_margin_top(15);
-    // content.set_margin_end(15);
-    // content.set_margin_start(15);
-
-
-    // this.actionsListView = new ActionsListView({}, this.searchFilter);
     this.actionsListView = new ContentListView({}, this.searchFilter);
-    // this.actionsListView.setItemsChangedCallback(this.#handleItemsChanged.bind(this));
-    // this.actionsListView.setHandleKeyPress(this.#handleKeyPress.bind(this));
     this.actionsListView.connect("activate", this.#handleListViewActivate.bind(this));
 
     this.#getConfig();
@@ -105,10 +84,6 @@ export class ActionsPageBase extends NavigationPage {
     sw.set_hexpand(true);
     sw.set_vexpand(true);
     sw.set_child(this.actionsListView);
-    // sw.set_margin_bottom(15);
-    // sw.set_margin_top(15);
-    // sw.set_margin_end(15);
-    // sw.set_margin_start(15);
 
     this.connect("showing", this.#handleShowing.bind(this));
     this.connect("shown", this.#handleShown.bind(this));
@@ -119,9 +94,7 @@ export class ActionsPageBase extends NavigationPage {
     contentContainer.append(this.#previewText);
 
     container.append(contentContainer);
-
-    toolbarView.set_content(container)
-    this.set_child(toolbarView);
+    this.toolbarView.set_content(container)
 
     const key_controller = new Gtk.EventControllerKey();
     this.searchBar.entry.add_controller(key_controller);
@@ -162,7 +135,6 @@ export class ActionsPageBase extends NavigationPage {
     }
     const content = this.#textTransformer.transform(this.#selectedItem.name, item as ConfigAction);
 
-    // const outWriter = new OutputWriter();
     this.outputWriter.write(replaceNonBreakingSpace(content));
 
     this.toplevelClose();

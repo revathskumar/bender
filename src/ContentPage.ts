@@ -13,26 +13,22 @@ import Configuration from "./Configuration.js";
 import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
 import { ActionsPage, ActionsPageBase } from "./ActionsPage.js";
 import { NavigationPage } from "./pages/NavigationPage.js";
+import { IListViewPageBaseProps, ListViewPage } from "./pages/ListViewPage.js";
 
 type ContentPageProps =
-  Partial<Adw.NavigationPage.ConstructorProps> & {
+  Partial<IListViewPageBaseProps> & {
     configuration: Configuration,
-    // outputWriter: OutputWriter,
   };
 
 
 // export class ContentPageBase extends Adw.NavigationPage {
-export class ContentPageBase extends NavigationPage {
+export class ContentPageBase extends ListViewPage {
   #configuration: Configuration;
-  // #outputWriter: OutputWriter;
   #listView: ListView;
-  // actionsListView: AListView;
   #sw: Gtk.ScrolledWindow;
-  // actionsSidebar: IActions | undefined;
   #wrapper: Gtk.Box;
   #searchBar: ISearchBar;
   #searchFilter: ISearchFilter;
-  #footer: IFooter;
   #totalItemsCount: number = 0;
   #viewStack: Adw.ViewStack;
 
@@ -41,11 +37,6 @@ export class ContentPageBase extends NavigationPage {
     console.debug('ContentPageBase : ', configuration);
 
     this.#configuration = configuration;
-    // this.#outputWriter = outputWriter;
-
-    const toolbarView = new Adw.ToolbarView();
-    this.#footer = new Footer();
-    toolbarView.add_bottom_bar(this.#footer);
 
     const container = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     this.#wrapper = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL });
@@ -89,8 +80,7 @@ export class ContentPageBase extends NavigationPage {
 
     container.append(this.#wrapper);
 
-    toolbarView.set_content(container)
-    this.set_child(toolbarView);
+    this.toolbarView.set_content(container)
   }
   #handleListViewActivate(widget: ListView, position: number) {
     console.debug("ContentListView : activate ", position);
@@ -175,7 +165,7 @@ export class ContentPageBase extends NavigationPage {
   #handleItemsChanged(count: number) {
     console.debug("handleItemsChanged : stack visible child : ", this.#viewStack.get_visible_child_name(), count);
 
-    this.#footer.updateSummaryLabel(count, this.#totalItemsCount);
+    this.footer.updateSummaryLabel(count, this.#totalItemsCount);
     if (count === 0) {
       this.#viewStack.set_visible_child_name("empty_status");
       return;
