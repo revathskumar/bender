@@ -8,12 +8,9 @@ import Pango from "gi://Pango?version=1.0";
 import { IListElem, ListElem } from "./ListElem.js";
 import { ISearchFilter } from "./SearchFilter.js";
 
-// import OutputWriter from "./OutputWriter.js";
-// import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
-
 export class ListView extends Gtk.ListView {
   store: Gio.ListStore<IListElem>;
-  #selectedIndex: number = 0;
+  selection: Gtk.SingleSelection<IListElem>;
   #keyController: Gtk.EventControllerKey;
   #widgetMap: WeakMap<Gtk.Widget, { content: Gtk.Label; shortcut: Adw.ShortcutLabel }>;
 
@@ -33,23 +30,21 @@ export class ListView extends Gtk.ListView {
 
     this.store = new Gio.ListStore({ item_type: ListElem.$gtype });
 
-    const filterModel = new Gtk.FilterListModel({
+    const filterModel = new Gtk.FilterListModel<IListElem>({
       model: this.store,
       filter: searchFilter,
       incremental: true,
     });
 
-    this.model = new Gtk.SingleSelection({
+    this.selection = new Gtk.SingleSelection<IListElem>({
       model: filterModel,
+      autoselect: true,
     });
-
-    this.model.connect("selection-changed", this.selectionChanged.bind(this));
-
 
     this.set_valign(Gtk.Align.FILL);
     this.set_halign(Gtk.Align.FILL);
 
-    this.set_model(this.model);
+    this.set_model(this.selection);
 
     // Create a Key Event Controller for the window
     this.#keyController = new Gtk.EventControllerKey();
@@ -75,7 +70,7 @@ export class ListView extends Gtk.ListView {
    * Gtk.SignalListItemFactory::setup signal callback (overloaded from parent class)
    * Handles the creation widgets to put in the ListView
    */
-  factorySetup(widget: Gtk.ListView, item: Gtk.ListItem) {
+  factorySetup(source: Gtk.ListItemFactory, item: Gtk.ListItem) {
     const box = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL });
 
     item.set_child(box);
@@ -90,11 +85,6 @@ export class ListView extends Gtk.ListView {
       maxWidthChars: 100,
       wrap: false,
     });
-    // label.set_halign(Gtk.Align.START);
-    // label.set_hexpand(false);
-    // // label.set_ellipsize(Pango)
-    // label.set_single_line_mode(true);
-    // label.set_margin_start(10);
 
     const shortcut = new Adw.ShortcutLabel();
     shortcut.set_halign(Gtk.Align.END);
@@ -140,46 +130,33 @@ export class ListView extends Gtk.ListView {
     item.set_child(box);
   }
 
-  activateItem(index: number): IListElem | null {
+  activateItem(index: number) {
     console.debug('ContentListView : activateItem ', index);
-    const item = this.model?.get_item(index);
+    const item = this.getItem(index);
 
     console.debug('ContentListView : activateItem ', item);
     if (item) {
       this.emit('activate', [index]);
-      return item as IListElem;
+      return item;
     }
     return null;
-  }
-
-  selectionChanged(widget: Gtk.SelectionModel) {
-    const selection = widget.get_selection();
-    // the the first value in the GtkBitset, that contain the index of the selection in the data model
-    // as we use Gtk.SingleSelection, there can only be one ;-)
-    const ndx = selection.get_nth(0);
-    this.#selectedIndex = ndx;
-    console.debug(`Selection changed : ${ndx} : ${widget.is_selected(ndx)}`);
   }
 
   getSelectedItem(): IListElem | null {
-    if (this.#selectedIndex >= 0) {
-      return (this.model?.get_item(this.#selectedIndex) as IListElem);
-    }
-    return null;
-  }
-  getItem(index: number): IListElem | null {
-    return (this.model?.get_item(index) as IListElem);
+    console.debug('ContentListView : getSelectedItem : ', this.selection.selected);
+    return this.selection.get_selected_item();
   }
 
-  getSelectedContent() {
-    if (this.#selectedIndex >= 0) {
-      return (this.model?.get_item(this.#selectedIndex) as IListElem)?.name;
-    }
-    return "";
+  getItem(index: number) {
+    return this.selection.get_item(index);
+  }
+
+  getSelectedContent(): string {
+    return this.getSelectedItem()?.name || "";
   }
 
   getContent(index: number) {
-    return (this.model?.get_item(index) as IListElem)?.name || "";
+    return this.getItem(index)?.name || "";
   }
 
   setNotifyPendingCallback(callback: (count: number, pending: number) => void) {
@@ -190,9 +167,7 @@ export class ListView extends Gtk.ListView {
     // To avoid this flickering and making sure there is no pending items we
     // listen to `notify:pending` and get the count of pending list as well before
     // we set the empty state.
-    this.model?.get_model().connect(
-      // this.model?.connect(
-      // "items-changed",
+    this.selection.get_model()?.connect(
       "notify::pending",
       this.#handleItemsChanged.bind(this, callback),
     );
@@ -206,11 +181,11 @@ export class ListView extends Gtk.ListView {
   }
 
   #handleItemsChanged(callback: (count: number, pending: number) => void) {
-    const count = this.model?.get_n_items();
-    const pending = this.model?.get_model().get_pending();
+    const count = this.selection.get_n_items();
+    const pending = (this.selection.get_model() as Gtk.FilterListModel<IListElem> | null)?.get_pending();
     console.debug(
       "🚀 ~ file: ContentListView.ts:135 ~ handleItemsChanged ~ count:",
-      count, pending
+      count, pending, this.selection?.selected
     );
     if (typeof callback === "function" && count !== undefined && pending === 0) {
       callback(count, pending);
@@ -219,12 +194,12 @@ export class ListView extends Gtk.ListView {
 
   #handleKeyPress(
     callback: () => void,
-    controller: Gtk.EventControllerKey,
+    _controller: Gtk.EventControllerKey,
     keyval: number,
   ) {
     console.debug("🚀 ~ file: ContentListView.ts:58 ~ keyval:", keyval);
     console.debug("🚀 ~ file: ContentListView.ts:58 ~ Gdk.KEY_space:", Gdk.KEY_space);
-    const item = this.model?.get_item(0)
+    const item = this.getItem(0)
 
     if (keyval === Gdk.KEY_Right && typeof callback === "function" && item !== null) {
       callback();
