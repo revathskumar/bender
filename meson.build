@@ -1,7 +1,7 @@
 # Define our project
 project(
   'bender',
-  version: '1.4.0',
+  version: '1.4.1',
   license: ['GPL-3.0'],
   meson_version: '>= 1.0.1'
 )
