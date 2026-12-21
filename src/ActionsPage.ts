@@ -5,19 +5,18 @@ import GObject from "gi://GObject";
 import Gdk from "gi://Gdk";
 import Pango from "gi://Pango?version=1.0";
 
-import { IListElem, ListElem } from "./ListElem.js";
-import { ISearchBar, SearchBar } from "./SearchBar.js";
-import { ISearchFilter, SearchFilter } from "./SearchFilter.js";
-import Configuration from "./Configuration.js";
-import OutputWriter from "./OutputWriter.js";
-import { ContentListView, ListView } from "./ContentListView.js";
+import type { IListElem } from "./ListElem.js";
+import type { ListView } from "./ContentListView.js";
 
+import Configuration from "./Configuration.js";
+import { ContentListView } from "./ContentListView.js";
 import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
 import TextTransformer from "./TextTransformer.js";
 import type { AppWindowBase } from "./AppWindow.js";
 import type { IPreviewTextBase } from "./PreviewText.js";
 import { PreviewText } from "./PreviewText.js";
-import { ListViewPage, IListViewPageBaseProps } from "./pages/ListViewPage.js";
+import type { IListViewPageBaseProps } from "./pages/ListViewPage.js";
+import { ListViewPage } from "./pages/ListViewPage.js";
 
 type ActionsPageProps =
   Partial<IListViewPageBaseProps> & {
@@ -30,8 +29,6 @@ export class ActionsPageBase extends ListViewPage {
   #configuration: Configuration;
   #textTransformer: TextTransformer;
   // wrapper: Gtk.Box;
-  searchBar: ISearchBar;
-  searchFilter: ISearchFilter;
   actionsListView: ListView;
   #selectedItem?: IListElem;
   #selectedText: Gtk.Label;
@@ -43,7 +40,7 @@ export class ActionsPageBase extends ListViewPage {
     this.#configuration = configuration;
     this.#textTransformer = textTransformer;
 
-    const container = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
+    // const container = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     const contentRow = new Gtk.Box({
       orientation: Gtk.Orientation.HORIZONTAL,
       spacing: 5,
@@ -53,7 +50,6 @@ export class ActionsPageBase extends ListViewPage {
       marginBottom: 5,
     });
 
-    // this.searchFilter = new SearchFilter({}, this.searchBar);
     this.#selectedText = new Gtk.Label({
       label: ``,
       hexpand: true,
@@ -69,11 +65,11 @@ export class ActionsPageBase extends ListViewPage {
 
     contentRow.append(image);
     contentRow.append(this.#selectedText);
-    container.append(contentRow);
+    this.container.append(contentRow);
 
-    this.searchBar = this.#buildSearchBar();
-    container.append(this.searchBar);
-    this.searchFilter = new SearchFilter({}, this.searchBar);
+    this.#enhanceSearchBar();
+
+    this.container.append(this.searchBar);
 
     this.actionsListView = new ContentListView({}, this.searchFilter);
     this.actionsListView.connect("activate", this.#handleListViewActivate.bind(this));
@@ -93,8 +89,7 @@ export class ActionsPageBase extends ListViewPage {
     contentContainer.append(sw);
     contentContainer.append(this.#previewText);
 
-    container.append(contentContainer);
-    this.toolbarView.set_content(container)
+    this.container.append(contentContainer);
 
     const key_controller = new Gtk.EventControllerKey();
     this.searchBar.entry.add_controller(key_controller);
@@ -154,23 +149,17 @@ export class ActionsPageBase extends ListViewPage {
     return this.actionsListView.activateItem(index);
   }
 
-  #buildSearchBar() {
-    const searchBar = new SearchBar({
-      escape_callback: () => {
-        const navigationView = (this.get_parent() as Adw.NavigationView);
-        // let actionsPage = navigationView.find_page("actions");
-        navigationView.pop();
-      },
-      activate_callback: (source: Gtk.SearchEntry) => {
-        this.activateListItem(0);
-        this.toplevelClose()
-      }
+  #enhanceSearchBar() {
+    this.searchBar.setEscapeCallback(() => {
+      const navigationView = (this.get_parent() as Adw.NavigationView);
+      // let actionsPage = navigationView.find_page("actions");
+      navigationView.pop();
     });
-    // searchBar.setCapture(this);
-    searchBar.setCallbackForTextEntry(() => {
-      this.searchFilter.changed(Gtk.FilterChange.DIFFERENT);
+
+    this.searchBar.setActivitateCallback((source: Gtk.SearchEntry) => {
+      this.activateListItem(0);
+      this.toplevelClose()
     });
-    return searchBar;
   }
 
   #getConfig() {

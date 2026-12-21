@@ -5,9 +5,7 @@ import GObject from "gi://GObject";
 import GLib from "gi://GLib";
 
 import { ContentListView, ListView } from "./ContentListView.js";
-import { ISearchBar, SearchBar } from "./SearchBar.js";
-import { ISearchFilter, SearchFilter } from "./SearchFilter.js";
-import { Footer, IFooter } from "./Footer.js";
+// import { Footer, IFooter } from "./Footer.js";
 import Configuration from "./Configuration.js";
 // import OutputWriter from "./OutputWriter.js";
 import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
@@ -27,8 +25,6 @@ export class ContentPageBase extends ListViewPage {
   #listView: ListView;
   #sw: Gtk.ScrolledWindow;
   #wrapper: Gtk.Box;
-  #searchBar: ISearchBar;
-  #searchFilter: ISearchFilter;
   #totalItemsCount: number = 0;
   #viewStack: Adw.ViewStack;
 
@@ -41,15 +37,14 @@ export class ContentPageBase extends ListViewPage {
     const container = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     this.#wrapper = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL });
 
-    this.#searchBar = this.#buildSearchBar();
-    container.append(this.#searchBar);
-    this.#searchFilter = new SearchFilter({}, this.#searchBar);
+    this.#enhanceSearchBar();
+    container.append(this.searchBar);
 
     const content = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
 
     this.#getInput();
 
-    this.#listView = new ContentListView({}, this.#searchFilter);
+    this.#listView = new ContentListView({}, this.searchFilter);
     this.#listView.setNotifyPendingCallback(this.#handleItemsChanged.bind(this));
     this.#listView.setHandleKeyPress(this.#handleKeyPress.bind(this));
     this.#listView.connect("activate", this.#handleListViewActivate.bind(this));
@@ -97,29 +92,24 @@ export class ContentPageBase extends ListViewPage {
   }
 
   focusSearchBar() {
-    this.#searchBar.grabFocus();
+    this.searchBar.grabFocus();
   }
 
   activateListItem(index: number) {
     return this.#listView.activateItem(index);
   }
 
-  #buildSearchBar() {
-    const searchBar = new SearchBar({
-      escape_callback: () => {
-        this.toplevelClose();
-      },
-      activate_callback: (source: Gtk.SearchEntry) => {
-        this.activateListItem(0);
-        this.toplevelClose();
-      }
+  #enhanceSearchBar() {
+    this.searchBar.setEscapeCallback(() => {
+      this.toplevelClose();
     });
-    // searchBar.setCapture(this);
-    searchBar.setCallbackForTextEntry(() => {
-      this.#searchFilter.changed(Gtk.FilterChange.DIFFERENT);
+
+    this.searchBar.setActivitateCallback((source: Gtk.SearchEntry) => {
+      this.activateListItem(0);
+      this.toplevelClose()
     });
-    return searchBar;
   }
+
   #getInput() {
     const cli = new Gio.ApplicationCommandLine();
     const inputStream = cli.get_stdin();
