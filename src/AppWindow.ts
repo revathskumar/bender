@@ -23,6 +23,7 @@ export class AppWindowBase extends Adw.ApplicationWindow {
   #navigationView: Adw.NavigationView;
   #outputWriter: OutputWriter;
   #textTransformer: TextTransformer;
+  _banner: Adw.Banner;
 
   constructor(config: Partial<Adw.ApplicationWindow.ConstructorProps>) {
     const title = config?.title || "";
@@ -30,6 +31,12 @@ export class AppWindowBase extends Adw.ApplicationWindow {
 
     // Removes title bar
     this.set_decorated(false);
+
+    const container = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
+    this._banner = new Adw.Banner({
+      title: "Config Issue",
+    });
+    container.append(this._banner);
 
     this.#navigationView = new Adw.NavigationView({
       popOnEscape: true,
@@ -57,7 +64,10 @@ export class AppWindowBase extends Adw.ApplicationWindow {
     this.#navigationView.add(contentPage);
     this.#navigationView.add(actionsPage);
 
-    this.set_content(this.#navigationView);
+    container.append(this.#navigationView)
+
+    this.set_content(container);
+    // this.set_content(this.#navigationView);
 
     // Create a Key Event Controller for the window
     const key_controller = new Gtk.EventControllerKey();
@@ -148,6 +158,10 @@ export class AppWindowBase extends Adw.ApplicationWindow {
         return false; // Let other handlers process the event if it's not Escape
       },
     );
+  }
+
+  get banner() {
+    return this._banner;
   }
 }
 

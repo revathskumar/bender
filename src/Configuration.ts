@@ -34,15 +34,10 @@ class Configuration {
   }
 
   async #parseFile(contentsString: string): Promise<Config> {
-    try {
-      const doc: Config = YAML.load(contentsString) as Config;
+    const doc: Config = YAML.load(contentsString) as Config;
 
-      console.debug("parse config file success : ", doc);
-      return doc;
-    } catch (err) {
-      console.debug("parse config file failed : ", err);
-      return { version: "1", actions: [] } as Config;
-    }
+    console.debug("parse config file success : ", doc);
+    return doc;
   }
 
   async getContents() {

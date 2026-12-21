@@ -16,6 +16,7 @@ import { ContentListView, ListView } from "./ContentListView.js";
 import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
 import TextTransformer from "./TextTransformer.js";
 import { Footer } from "./Footer.js";
+import type { AppWindowBase } from "./AppWindow.js";
 
 type ActionsPageProps =
   Partial<Adw.NavigationPage.ConstructorProps> & {
@@ -168,15 +169,20 @@ export class ActionsPageBase extends Adw.NavigationPage {
   #getConfig() {
     (async () => {
       try {
-        // const configuration = new Configuration();
         const config = await this.#configuration.getContents();
-        // this.actionsSidebar = new ActionsSidebar(this, config.actions);
         this.actionsListView.addItems(config.actions);
-
-        // this.wrapper.append(this.actionsSidebar);
-      } catch (err) {
-        console.debug("getConfig in catch");
-        console.error(err);
+      } catch (err: unknown) {
+        let errMessage = "";
+        if (err instanceof Error) {
+          errMessage = err.message || "";
+        }
+        const toplevel = this.get_native() as AppWindowBase | null;
+        if (toplevel) {
+          toplevel.banner.set_title("Error in parsing config" + (errMessage ? ": " + errMessage : ""));
+          toplevel.banner.set_revealed(true);
+        }
+        console.debug("Exception in ActionsPage getConfig");
+        console.debug(err);
       }
     })();
   }
