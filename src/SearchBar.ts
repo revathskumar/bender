@@ -88,6 +88,10 @@ export class ISearchBar extends Gtk.SearchBar {
     return false;
   };
 
+  get entry() {
+    return this.#entry;
+  }
+
   grabFocus() {
     this.#entry.grab_focus();
   }
