@@ -1,7 +1,7 @@
 import Gtk from "gi://Gtk?version=4.0";
 import GObject from "gi://GObject";
-import { IListElem } from "./ListElem.js";
-import { ISearchBar } from "./SearchBar.js";
+import type { IListElem } from "./ListElem.js";
+import type { ISearchBar } from "./SearchBar.js";
 
 export class ISearchFilter extends Gtk.Filter {
   searchBar: ISearchBar;
@@ -17,7 +17,8 @@ export class ISearchFilter extends Gtk.Filter {
   vfunc_match(item: IListElem | null): boolean {
     let searchText = this.searchBar.getSearchText();
     if (item) {
-      return item?.name.normalize("NFKD").toLowerCase().includes(searchText);
+      const text = item.name + item.label;
+      return text.normalize("NFKD").toLowerCase().includes(searchText);
     }
     return false;
   }
