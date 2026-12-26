@@ -2,7 +2,7 @@ import Adw from "@girs/adw-1";
 // import Gio from "gi://Gio";
 import Gtk from "gi://Gtk?version=4.0";
 import GObject from "gi://GObject";
-// import Gdk from "gi://Gdk";
+import Gdk from "gi://Gdk";
 import Pango from "gi://Pango?version=1.0";
 
 import { IListElem, ListElem } from "./ListElem.js";
@@ -17,6 +17,8 @@ import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
 import TextTransformer from "./TextTransformer.js";
 import { Footer } from "./Footer.js";
 import type { AppWindowBase } from "./AppWindow.js";
+import type { IPreviewTextBase } from "./PreviewText.js";
+import { PreviewText } from "./PreviewText.js";
 
 type ActionsPageProps =
   Partial<Adw.NavigationPage.ConstructorProps> & {
@@ -36,6 +38,7 @@ export class ActionsPageBase extends Adw.NavigationPage {
   actionsListView: ListView;
   #selectedItem?: IListElem;
   #selectedText: Gtk.Label;
+  #previewText: IPreviewTextBase;
   constructor({ configuration, outputWriter, textTransformer, ...navigationPageProps }: ActionsPageProps) {
     super(navigationPageProps);
     // console.debug('ActionsPageBase : ', props.configuration);
@@ -105,10 +108,47 @@ export class ActionsPageBase extends Adw.NavigationPage {
     // sw.set_margin_end(15);
     // sw.set_margin_start(15);
 
-    container.append(sw);
+    this.connect("showing", this.#handleShowing.bind(this));
+    this.connect("shown", this.#handleShown.bind(this));
+
+    const contentContainer = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL, spacing: 5 });
+    this.#previewText = new PreviewText();
+    contentContainer.append(sw);
+    contentContainer.append(this.#previewText);
+
+    container.append(contentContainer);
 
     toolbarView.set_content(container)
     this.set_child(toolbarView);
+
+    const key_controller = new Gtk.EventControllerKey();
+    this.searchBar.entry.add_controller(key_controller);
+
+    key_controller.connect(
+      "key-pressed", this.#handleKeyPress.bind(this));
+  }
+
+  #handleShown() {
+    this.focusSearchBar();
+  }
+
+  #handleKeyPress(source: Gtk.EventControllerKey, keyval: number, keycode: number, state: Gdk.ModifierType) {
+    console.debug('entry key-press')
+    if (keyval === Gdk.KEY_Down) {
+      // hack to bring focus to listview when text view on right side
+      this.actionsListView.grab_focus();
+      return true;
+    }
+    return false;
+  }
+
+  #handleShowing() {
+    console.debug("ActionsPage showing");
+    // this.#input.set_text
+    if (!this.#selectedItem) {
+      return;
+    }
+    this.#previewText.setText(this.#selectedItem.name);
   }
 
   #handleListViewActivate(widget: ListView, position: number) {
@@ -128,7 +168,6 @@ export class ActionsPageBase extends Adw.NavigationPage {
       toplevel.close();
     }
   }
-
 
   focusSearchBar() {
     this.searchBar.grabFocus();
