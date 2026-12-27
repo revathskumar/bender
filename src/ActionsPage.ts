@@ -8,13 +8,11 @@ import Pango from "gi://Pango?version=1.0";
 import type { IListElem } from "./ListElem.js";
 import type { ListView } from "./ContentListView.js";
 import type { AppWindowBase } from "./AppWindow.js";
-import type { IPreviewTextBase } from "./PreviewText.js";
 import type { IListViewPageBaseProps } from "./pages/ListViewPage.js";
 
 import Configuration from "./Configuration.js";
 import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
 import TextTransformer from "./TextTransformer.js";
-import { PreviewText } from "./PreviewText.js";
 import { ListViewPage } from "./pages/ListViewPage.js";
 
 type ActionsPageProps =
@@ -28,7 +26,6 @@ export class ActionsPageBase extends ListViewPage {
   #textTransformer: TextTransformer;
   #selectedItem?: IListElem;
   #selectedText: Gtk.Label;
-  #previewText: IPreviewTextBase;
   constructor({ configuration, textTransformer, ...navigationPageProps }: ActionsPageProps) {
     super(navigationPageProps);
     // console.debug('ActionsPageBase : ', props.configuration);
@@ -74,9 +71,8 @@ export class ActionsPageBase extends ListViewPage {
     this.connect("shown", this.#handleShown.bind(this));
 
     const contentContainer = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL, spacing: 5 });
-    this.#previewText = new PreviewText();
     contentContainer.append(this.listViewScrollWindow);
-    contentContainer.append(this.#previewText);
+    contentContainer.append(this.previewText);
 
     this.container.append(contentContainer);
 
@@ -91,7 +87,7 @@ export class ActionsPageBase extends ListViewPage {
     this.focusSearchBar();
   }
 
-  #handleKeyPress(source: Gtk.EventControllerKey, keyval: number, keycode: number, state: Gdk.ModifierType) {
+  #handleKeyPress(_source: Gtk.EventControllerKey, keyval: number, _keycode: number, _state: Gdk.ModifierType) {
     console.debug('entry key-press')
     if (keyval === Gdk.KEY_Down) {
       // hack to bring focus to listview when text view on right side
@@ -107,7 +103,7 @@ export class ActionsPageBase extends ListViewPage {
     if (!this.#selectedItem) {
       return;
     }
-    this.#previewText.setText(this.#selectedItem.name);
+    this.previewText.setText(this.#selectedItem.name);
   }
 
   #handleListViewActivate(widget: ListView, position: number) {
@@ -145,7 +141,7 @@ export class ActionsPageBase extends ListViewPage {
       navigationView.pop();
     });
 
-    this.searchBar.setActivitateCallback((source: Gtk.SearchEntry) => {
+    this.searchBar.setActivitateCallback((_source: Gtk.SearchEntry) => {
       this.activateListItem(0);
       this.toplevelClose()
     });
