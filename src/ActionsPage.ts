@@ -7,15 +7,14 @@ import Pango from "gi://Pango?version=1.0";
 
 import type { IListElem } from "./ListElem.js";
 import type { ListView } from "./ContentListView.js";
-
-import Configuration from "./Configuration.js";
-import { ContentListView } from "./ContentListView.js";
-import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
-import TextTransformer from "./TextTransformer.js";
 import type { AppWindowBase } from "./AppWindow.js";
 import type { IPreviewTextBase } from "./PreviewText.js";
-import { PreviewText } from "./PreviewText.js";
 import type { IListViewPageBaseProps } from "./pages/ListViewPage.js";
+
+import Configuration from "./Configuration.js";
+import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
+import TextTransformer from "./TextTransformer.js";
+import { PreviewText } from "./PreviewText.js";
 import { ListViewPage } from "./pages/ListViewPage.js";
 
 type ActionsPageProps =

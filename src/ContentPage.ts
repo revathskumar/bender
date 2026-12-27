@@ -4,10 +4,11 @@ import Gtk from "gi://Gtk?version=4.0";
 import GObject from "gi://GObject";
 import GLib from "gi://GLib";
 
-import { ContentListView, ListView } from "./ContentListView.js";
-import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
+import type { ListView } from "./ContentListView.js";
 import type { ActionsPageBase } from "./ActionsPage.js";
 import type { IListViewPageBaseProps } from "./pages/ListViewPage.js";
+
+import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
 import { ListViewPage } from "./pages/ListViewPage.js";
 
 type ContentPageProps =
