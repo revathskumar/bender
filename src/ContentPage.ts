@@ -10,6 +10,7 @@ import type { IListViewPageBaseProps } from "./pages/ListViewPage.js";
 
 import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
 import { ListViewPage } from "./pages/ListViewPage.js";
+import { IListElem } from "./ListElem.js";
 
 type ContentPageProps =
   Partial<IListViewPageBaseProps> & {
@@ -34,9 +35,15 @@ export class ContentPageBase extends ListViewPage {
 
     this.listView.setNotifyPendingCallback(this.#handleItemsChanged.bind(this));
     this.listView.setHandleKeyPress(this.#handleKeyPress.bind(this));
+    this.listView.setSelectedItemCallback(this.#handleSelectedItem.bind(this));
     this.listView.connect("activate", this.#handleListViewActivate.bind(this));
 
     this.listViewScrollWindow.set_child(this.listView);
+
+
+    const contentContainer = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL, spacing: 5 });
+    contentContainer.append(this.listViewScrollWindow);
+    contentContainer.append(this.previewText);
 
     this.#getInput();
 
@@ -50,7 +57,7 @@ export class ContentPageBase extends ListViewPage {
       enable_transitions: true,
       transition_duration: 250,
     });
-    this.#viewStack.add_named(this.listViewScrollWindow, "list");
+    this.#viewStack.add_named(contentContainer, "list");
     // this.viewStack.add_named(actionsPage, "actions");
     this.#viewStack.add_named(emptyStatus, "empty_status");
     this.#viewStack.set_visible_child_name("list");
@@ -148,6 +155,15 @@ export class ContentPageBase extends ListViewPage {
     }
     this.#viewStack.set_visible_child_name("list");
 
+  }
+
+  #handleSelectedItem(source: Gtk.SingleSelection<IListElem>, _pspec: GObject.ParamSpec) {
+    // console.debug("handleSelectionChange : ", _pspec.name, source.get_selected_item());
+
+    const item = source.get_selected_item<IListElem>();
+    if (item) {
+      this.previewText.setText(item.name);
+    }
   }
 
   #handleKeyPress() {
