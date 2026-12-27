@@ -24,12 +24,9 @@ type ActionsPageProps =
     textTransformer: TextTransformer
   };
 
-// export class ActionsPageBase extends Adw.NavigationPage {
 export class ActionsPageBase extends ListViewPage {
   #configuration: Configuration;
   #textTransformer: TextTransformer;
-  // wrapper: Gtk.Box;
-  actionsListView: ListView;
   #selectedItem?: IListElem;
   #selectedText: Gtk.Label;
   #previewText: IPreviewTextBase;
@@ -40,7 +37,6 @@ export class ActionsPageBase extends ListViewPage {
     this.#configuration = configuration;
     this.#textTransformer = textTransformer;
 
-    // const container = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     const contentRow = new Gtk.Box({
       orientation: Gtk.Orientation.HORIZONTAL,
       spacing: 5,
@@ -71,22 +67,16 @@ export class ActionsPageBase extends ListViewPage {
 
     this.container.append(this.searchBar);
 
-    this.actionsListView = new ContentListView({}, this.searchFilter);
-    this.actionsListView.connect("activate", this.#handleListViewActivate.bind(this));
+    this.listView.connect("activate", this.#handleListViewActivate.bind(this));
 
     this.#getConfig();
-
-    const sw = new Gtk.ScrolledWindow();
-    sw.set_hexpand(true);
-    sw.set_vexpand(true);
-    sw.set_child(this.actionsListView);
 
     this.connect("showing", this.#handleShowing.bind(this));
     this.connect("shown", this.#handleShown.bind(this));
 
     const contentContainer = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL, spacing: 5 });
     this.#previewText = new PreviewText();
-    contentContainer.append(sw);
+    contentContainer.append(this.listViewScrollWindow);
     contentContainer.append(this.#previewText);
 
     this.container.append(contentContainer);
@@ -106,7 +96,7 @@ export class ActionsPageBase extends ListViewPage {
     console.debug('entry key-press')
     if (keyval === Gdk.KEY_Down) {
       // hack to bring focus to listview when text view on right side
-      this.actionsListView.grab_focus();
+      this.listView.grab_focus();
       return true;
     }
     return false;
@@ -146,7 +136,7 @@ export class ActionsPageBase extends ListViewPage {
 
   activateListItem(index: number) {
     console.debug('Actions activateListItem ', index);
-    return this.actionsListView.activateItem(index);
+    return this.listView.activateItem(index);
   }
 
   #enhanceSearchBar() {
@@ -166,7 +156,7 @@ export class ActionsPageBase extends ListViewPage {
     (async () => {
       try {
         const config = await this.#configuration.getContents();
-        this.actionsListView.addItems(config.actions);
+        this.listView.addItems(config.actions);
       } catch (err: unknown) {
         let errMessage = "";
         if (err instanceof Error) {

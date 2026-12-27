@@ -5,35 +5,22 @@ import GObject from "gi://GObject";
 import GLib from "gi://GLib";
 
 import { ContentListView, ListView } from "./ContentListView.js";
-// import { Footer, IFooter } from "./Footer.js";
-import Configuration from "./Configuration.js";
-// import OutputWriter from "./OutputWriter.js";
 import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
 import type { ActionsPageBase } from "./ActionsPage.js";
-// import { NavigationPage } from "./pages/NavigationPage.js";
 import type { IListViewPageBaseProps } from "./pages/ListViewPage.js";
 import { ListViewPage } from "./pages/ListViewPage.js";
 
 type ContentPageProps =
   Partial<IListViewPageBaseProps> & {
-    // configuration: Configuration,
   };
 
-
-// export class ContentPageBase extends Adw.NavigationPage {
 export class ContentPageBase extends ListViewPage {
-  // #configuration: Configuration;
-  #listView: ListView;
-  #sw: Gtk.ScrolledWindow;
   #wrapper: Gtk.Box;
   #totalItemsCount: number = 0;
   #viewStack: Adw.ViewStack;
 
   constructor({ ...navigationPageProps }: ContentPageProps) {
     super(navigationPageProps);
-    // console.debug('ContentPageBase : ', configuration);
-
-    // this.#configuration = configuration;
 
     const container = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     this.#wrapper = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL });
@@ -44,15 +31,11 @@ export class ContentPageBase extends ListViewPage {
     const content = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
 
 
-    this.#listView = new ContentListView({}, this.searchFilter);
-    this.#listView.setNotifyPendingCallback(this.#handleItemsChanged.bind(this));
-    this.#listView.setHandleKeyPress(this.#handleKeyPress.bind(this));
-    this.#listView.connect("activate", this.#handleListViewActivate.bind(this));
+    this.listView.setNotifyPendingCallback(this.#handleItemsChanged.bind(this));
+    this.listView.setHandleKeyPress(this.#handleKeyPress.bind(this));
+    this.listView.connect("activate", this.#handleListViewActivate.bind(this));
 
-    this.#sw = new Gtk.ScrolledWindow();
-    this.#sw.set_hexpand(true);
-    this.#sw.set_vexpand(true);
-    this.#sw.set_child(this.#listView);
+    this.listViewScrollWindow.set_child(this.listView);
 
     this.#getInput();
 
@@ -66,7 +49,7 @@ export class ContentPageBase extends ListViewPage {
       enable_transitions: true,
       transition_duration: 250,
     });
-    this.#viewStack.add_named(this.#sw, "list");
+    this.#viewStack.add_named(this.listViewScrollWindow, "list");
     // this.viewStack.add_named(actionsPage, "actions");
     this.#viewStack.add_named(emptyStatus, "empty_status");
     this.#viewStack.set_visible_child_name("list");
@@ -98,7 +81,7 @@ export class ContentPageBase extends ListViewPage {
   }
 
   activateListItem(index: number) {
-    return this.#listView.activateItem(index);
+    return this.listView.activateItem(index);
   }
 
   #enhanceSearchBar() {
@@ -148,7 +131,7 @@ export class ContentPageBase extends ListViewPage {
           console.debug(`${clipboardList.length} items found`);
 
           this.#totalItemsCount = clipboardList.length;
-          this.#listView.addItems(clipboardList.map(name => ({ name })));
+          this.listView.addItems(clipboardList.map(name => ({ name })));
         },
       );
     }
@@ -169,7 +152,7 @@ export class ContentPageBase extends ListViewPage {
   #handleKeyPress() {
     const navigationView = (this.get_parent() as Adw.NavigationView);
     let actionsPage = navigationView.find_page("actions") as ActionsPageBase | null;
-    const item = this.#listView.getSelectedItem();
+    const item = this.listView.getSelectedItem();
     if (item) {
       actionsPage?.setSelectedItem(item);
     }
