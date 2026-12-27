@@ -2,9 +2,6 @@ import Adw from "@girs/adw-1";
 import GObject from "gi://GObject";
 import OutputWriter from "../OutputWriter.js";
 import Gtk from "@girs/gtk-4.0";
-// import { ListView } from "../ContentListView.js";
-// import { ISearchBar } from "../SearchBar.js";
-// import { ISearchFilter } from "../SearchFilter.js";
 
 export type INavigationPageBaseProps =
   Partial<Adw.NavigationPage.ConstructorProps> & {
@@ -13,13 +10,6 @@ export type INavigationPageBaseProps =
 
 export class INavigationPageBase extends Adw.NavigationPage {
   _outputWriter: OutputWriter;
-  // #listView: ListView;
-  // // actionsListView: AListView;
-  // #sw: Gtk.ScrolledWindow;
-  // // actionsSidebar: IActions | undefined;
-  // #wrapper: Gtk.Box;
-  // #searchBar: ISearchBar;
-  // #searchFilter: ISearchFilter;
 
   constructor({ outputWriter, ...navigationPageProps }: INavigationPageBaseProps) {
     super(navigationPageProps);

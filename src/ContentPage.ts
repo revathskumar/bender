@@ -9,30 +9,31 @@ import { ContentListView, ListView } from "./ContentListView.js";
 import Configuration from "./Configuration.js";
 // import OutputWriter from "./OutputWriter.js";
 import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
-import { ActionsPage, ActionsPageBase } from "./ActionsPage.js";
-import { NavigationPage } from "./pages/NavigationPage.js";
-import { IListViewPageBaseProps, ListViewPage } from "./pages/ListViewPage.js";
+import type { ActionsPageBase } from "./ActionsPage.js";
+// import { NavigationPage } from "./pages/NavigationPage.js";
+import type { IListViewPageBaseProps } from "./pages/ListViewPage.js";
+import { ListViewPage } from "./pages/ListViewPage.js";
 
 type ContentPageProps =
   Partial<IListViewPageBaseProps> & {
-    configuration: Configuration,
+    // configuration: Configuration,
   };
 
 
 // export class ContentPageBase extends Adw.NavigationPage {
 export class ContentPageBase extends ListViewPage {
-  #configuration: Configuration;
+  // #configuration: Configuration;
   #listView: ListView;
   #sw: Gtk.ScrolledWindow;
   #wrapper: Gtk.Box;
   #totalItemsCount: number = 0;
   #viewStack: Adw.ViewStack;
 
-  constructor({ configuration, ...navigationPageProps }: ContentPageProps) {
+  constructor({ ...navigationPageProps }: ContentPageProps) {
     super(navigationPageProps);
-    console.debug('ContentPageBase : ', configuration);
+    // console.debug('ContentPageBase : ', configuration);
 
-    this.#configuration = configuration;
+    // this.#configuration = configuration;
 
     const container = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     this.#wrapper = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL });
@@ -42,7 +43,6 @@ export class ContentPageBase extends ListViewPage {
 
     const content = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
 
-    this.#getInput();
 
     this.#listView = new ContentListView({}, this.searchFilter);
     this.#listView.setNotifyPendingCallback(this.#handleItemsChanged.bind(this));
@@ -53,6 +53,8 @@ export class ContentPageBase extends ListViewPage {
     this.#sw.set_hexpand(true);
     this.#sw.set_vexpand(true);
     this.#sw.set_child(this.#listView);
+
+    this.#getInput();
 
     let emptyStatus = new Adw.StatusPage({
       iconName: "system-search",
