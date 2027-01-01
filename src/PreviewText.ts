@@ -35,7 +35,7 @@ export class IPreviewTextBase extends Gtk.Box {
       }
     }
     text = replaceNonBreakingSpace(text);
-    this.#inputBuffer.set_text(text, text.length);
+    this.#inputBuffer.set_text(text, -1);
   }
 }
 

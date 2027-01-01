@@ -4,67 +4,48 @@ import Gtk from "gi://Gtk?version=4.0";
 import GObject from "gi://GObject";
 import GLib from "gi://GLib";
 
-import { ContentListView, ListView } from "./ContentListView.js";
-import { ISearchBar, SearchBar } from "./SearchBar.js";
-import { ISearchFilter, SearchFilter } from "./SearchFilter.js";
-import { Footer, IFooter } from "./Footer.js";
-import Configuration from "./Configuration.js";
-import OutputWriter from "./OutputWriter.js";
+import type { ListView } from "./ContentListView.js";
+import type { ActionsPageBase } from "./ActionsPage.js";
+import type { IListViewPageBaseProps } from "./pages/ListViewPage.js";
+
 import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
-import { ActionsPage, ActionsPageBase } from "./ActionsPage.js";
+import { ListViewPage } from "./pages/ListViewPage.js";
+import { IListElem } from "./ListElem.js";
 
 type ContentPageProps =
-  Partial<Adw.NavigationPage.ConstructorProps> & {
-    configuration: Configuration,
-    outputWriter: OutputWriter,
+  Partial<IListViewPageBaseProps> & {
   };
 
-
-export class ContentPageBase extends Adw.NavigationPage {
-  #configuration: Configuration;
-  #outputWriter: OutputWriter;
-  #listView: ListView;
-  // actionsListView: AListView;
-  #sw: Gtk.ScrolledWindow;
-  // actionsSidebar: IActions | undefined;
+export class ContentPageBase extends ListViewPage {
   #wrapper: Gtk.Box;
-  #searchBar: ISearchBar;
-  #searchFilter: ISearchFilter;
-  #footer: IFooter;
   #totalItemsCount: number = 0;
   #viewStack: Adw.ViewStack;
 
-  constructor({ configuration, outputWriter, ...navigationPageProps }: ContentPageProps) {
+  constructor({ ...navigationPageProps }: ContentPageProps) {
     super(navigationPageProps);
-    console.debug('ContentPageBase : ', configuration);
-
-    this.#configuration = configuration;
-    this.#outputWriter = outputWriter;
-
-    const toolbarView = new Adw.ToolbarView();
-    this.#footer = new Footer();
-    toolbarView.add_bottom_bar(this.#footer);
 
     const container = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
     this.#wrapper = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL });
 
-    this.#searchBar = this.#buildSearchBar();
-    container.append(this.#searchBar);
-    this.#searchFilter = new SearchFilter({}, this.#searchBar);
+    this.#enhanceSearchBar();
+    container.append(this.searchBar);
 
     const content = new Gtk.Box({ orientation: Gtk.Orientation.VERTICAL });
 
+
+    this.listView.setNotifyPendingCallback(this.#handleItemsChanged.bind(this));
+    this.listView.setHandleKeyPress(this.#handleKeyPress.bind(this));
+    this.listView.setSelectedItemCallback(this.#handleSelectedItem.bind(this));
+    this.listView.connect("activate", this.#handleListViewActivate.bind(this));
+
+    this.listViewScrollWindow.set_child(this.listView);
+
+
+    const contentContainer = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL, spacing: 5 });
+    contentContainer.append(this.listViewScrollWindow);
+    contentContainer.append(this.previewText);
+
     this.#getInput();
-
-    this.#listView = new ContentListView({}, this.#searchFilter);
-    this.#listView.setNotifyPendingCallback(this.#handleItemsChanged.bind(this));
-    this.#listView.setHandleKeyPress(this.#handleKeyPress.bind(this));
-    this.#listView.connect("activate", this.#handleListViewActivate.bind(this));
-
-    this.#sw = new Gtk.ScrolledWindow();
-    this.#sw.set_hexpand(true);
-    this.#sw.set_vexpand(true);
-    this.#sw.set_child(this.#listView);
 
     let emptyStatus = new Adw.StatusPage({
       iconName: "system-search",
@@ -76,7 +57,7 @@ export class ContentPageBase extends Adw.NavigationPage {
       enable_transitions: true,
       transition_duration: 250,
     });
-    this.#viewStack.add_named(this.#sw, "list");
+    this.#viewStack.add_named(contentContainer, "list");
     // this.viewStack.add_named(actionsPage, "actions");
     this.#viewStack.add_named(emptyStatus, "empty_status");
     this.#viewStack.set_visible_child_name("list");
@@ -87,8 +68,7 @@ export class ContentPageBase extends Adw.NavigationPage {
 
     container.append(this.#wrapper);
 
-    toolbarView.set_content(container)
-    this.set_child(toolbarView);
+    this.toolbarView.set_content(container)
   }
   #handleListViewActivate(widget: ListView, position: number) {
     console.debug("ContentListView : activate ", position);
@@ -99,44 +79,30 @@ export class ContentPageBase extends Adw.NavigationPage {
     }
 
     // const outWriter = new OutputWriter();
-    this.#outputWriter.write(replaceNonBreakingSpace(content));
+    this.outputWriter.write(replaceNonBreakingSpace(content));
 
-    const toplevel = this.get_native();
-    if (toplevel instanceof Gtk.Window) {
-      toplevel.close();
-    }
+    this.toplevelClose();
   }
 
   focusSearchBar() {
-    this.#searchBar.grabFocus();
+    this.searchBar.grabFocus();
   }
 
   activateListItem(index: number) {
-    return this.#listView.activateItem(index);
+    return this.listView.activateItem(index);
   }
 
-  #buildSearchBar() {
-    const searchBar = new SearchBar({
-      escape_callback: () => {
-        const toplevel = this.get_native();
-        if (toplevel instanceof Gtk.Window) {
-          toplevel.close();
-        }
-      },
-      activate_callback: (source: Gtk.SearchEntry) => {
-        this.activateListItem(0);
-        const toplevel = this.get_native();
-        if (toplevel instanceof Gtk.Window) {
-          toplevel.close();
-        }
-      }
+  #enhanceSearchBar() {
+    this.searchBar.setEscapeCallback(() => {
+      this.toplevelClose();
     });
-    // searchBar.setCapture(this);
-    searchBar.setCallbackForTextEntry(() => {
-      this.#searchFilter.changed(Gtk.FilterChange.DIFFERENT);
+
+    this.searchBar.setActivitateCallback((source: Gtk.SearchEntry) => {
+      this.activateListItem(0);
+      this.toplevelClose()
     });
-    return searchBar;
   }
+
   #getInput() {
     const cli = new Gio.ApplicationCommandLine();
     const inputStream = cli.get_stdin();
@@ -173,7 +139,7 @@ export class ContentPageBase extends Adw.NavigationPage {
           console.debug(`${clipboardList.length} items found`);
 
           this.#totalItemsCount = clipboardList.length;
-          this.#listView.addItems(clipboardList.map(name => ({ name })));
+          this.listView.addItems(clipboardList.map(name => ({ name })));
         },
       );
     }
@@ -182,7 +148,7 @@ export class ContentPageBase extends Adw.NavigationPage {
   #handleItemsChanged(count: number) {
     console.debug("handleItemsChanged : stack visible child : ", this.#viewStack.get_visible_child_name(), count);
 
-    this.#footer.updateSummaryLabel(count, this.#totalItemsCount);
+    this.footer.updateSummaryLabel(count, this.#totalItemsCount);
     if (count === 0) {
       this.#viewStack.set_visible_child_name("empty_status");
       return;
@@ -191,10 +157,19 @@ export class ContentPageBase extends Adw.NavigationPage {
 
   }
 
+  #handleSelectedItem(source: Gtk.SingleSelection<IListElem>, _pspec: GObject.ParamSpec) {
+    // console.debug("handleSelectionChange : ", _pspec.name, source.get_selected_item());
+
+    const item = source.get_selected_item<IListElem>();
+    if (item) {
+      this.previewText.setText(item.name);
+    }
+  }
+
   #handleKeyPress() {
     const navigationView = (this.get_parent() as Adw.NavigationView);
     let actionsPage = navigationView.find_page("actions") as ActionsPageBase | null;
-    const item = this.#listView.getSelectedItem();
+    const item = this.listView.getSelectedItem();
     if (item) {
       actionsPage?.setSelectedItem(item);
     }

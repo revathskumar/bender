@@ -2,11 +2,14 @@ import Adw from "@girs/adw-1";
 import Gio from "gi://Gio";
 import Gtk from "gi://Gtk?version=4.0";
 import GObject from "gi://GObject";
-import Gdk from "gi://Gdk";
+import Gdk from "gi://Gdk?version=4.0";
 import Pango from "gi://Pango?version=1.0";
 
-import { IListElem, ListElem } from "./ListElem.js";
-import { ISearchFilter } from "./SearchFilter.js";
+import type { IListElem } from "./ListElem.js";
+import type { ISearchFilter } from "./SearchFilter.js";
+
+import { ListElem } from "./ListElem.js";
+
 
 export class ListView extends Gtk.ListView {
   store: Gio.ListStore<IListElem>;
@@ -170,6 +173,17 @@ export class ListView extends Gtk.ListView {
     this.selection.get_model()?.connect(
       "notify::pending",
       this.#handleItemsChanged.bind(this, callback),
+    );
+  }
+
+  // Why not use "selection-changed" event?
+  // This is triggered when selection is changed from one to another
+  // so the position number we receive will be the one from it changed, not the new selection.
+  // It won't get triggered when listview get focused.
+  setSelectedItemCallback(callback: (source: Gtk.SingleSelection<IListElem>, pspec: GObject.ParamSpec) => void) {
+    this.selection.connect(
+      "notify::selected-item",
+      callback.bind(this),
     );
   }
 

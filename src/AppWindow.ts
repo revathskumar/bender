@@ -5,15 +5,8 @@ import GObject from "gi://GObject";
 // import GLib from "gi://GLib";
 import Gdk from "gi://Gdk";
 
-import { ContentListView, ListView } from "./ContentListView.js";
-// import { ActionsListView, AListView } from "./ActionsListView.js";
-// import { ActionsSidebar, IActions } from "./ActionsSidebar.js";
-import { ISearchBar, SearchBar } from "./SearchBar.js";
-import { ISearchFilter, SearchFilter } from "./SearchFilter.js";
-import { Footer, IFooter } from "./Footer.js";
 import Configuration from "./Configuration.js";
 import OutputWriter from "./OutputWriter.js";
-import replaceNonBreakingSpace from "./utils/replaceNonBreakingSpace.js";
 import { ActionsPage, ActionsPageBase } from "./ActionsPage.js";
 import { ContentPage, ContentPageBase } from "./ContentPage.js";
 import TextTransformer from "./TextTransformer.js";
@@ -26,7 +19,7 @@ export class AppWindowBase extends Adw.ApplicationWindow {
   _banner: Adw.Banner;
 
   constructor(config: Partial<Adw.ApplicationWindow.ConstructorProps>) {
-    const title = config?.title || "";
+    // const title = config?.title || "";
     super(config);
 
     // Removes title bar
@@ -56,7 +49,6 @@ export class AppWindowBase extends Adw.ApplicationWindow {
     actionsPage.set_can_pop(true);
 
     const contentPage = new ContentPage({
-      configuration: this.#configuration,
       outputWriter: this.#outputWriter,
       title: "Content",
       tag: "content",
@@ -75,7 +67,7 @@ export class AppWindowBase extends Adw.ApplicationWindow {
 
     key_controller.connect(
       "key-pressed",
-      (controller, keyval, keycode, state) => {
+      (_controller, keyval, keycode, state) => {
         console.debug(
           `window key pressed : ${keyval}, ${keycode}, ${state}, ${Gdk.ModifierType.CONTROL_MASK}`,
         );

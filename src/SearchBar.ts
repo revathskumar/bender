@@ -5,24 +5,28 @@ import Gdk from "gi://Gdk";
 // import { AppWindow } from "./AppWindow.js";
 
 type SearchBarProps = Partial<Gtk.SearchBar.ConstructorProps> & {
-  escape_callback?: () => void
-  activate_callback?: (source: Gtk.SearchEntry) => void
+  escapeCallback?: () => void
+  activateCallback?: (source: Gtk.SearchEntry) => void
 }
 
 export class ISearchBar extends Gtk.SearchBar {
   #entry: Gtk.SearchEntry;
   #searchText: string = "";
-  #escape_callback?: () => void;
-  #activate_callback?: (source: Gtk.SearchEntry) => void;
+  #escapeCallback?: () => void;
+  #activateCallback?: (source: Gtk.SearchEntry) => void;
 
-  constructor({ escape_callback, activate_callback, ...props }: SearchBarProps = {}) {
+  constructor({ escapeCallback, activateCallback, ...props }: SearchBarProps = {}) {
     super(props);
 
     const box = new Gtk.Box({ orientation: Gtk.Orientation.HORIZONTAL });
     box.set_spacing(10);
 
-    this.#escape_callback = escape_callback;
-    this.#activate_callback = activate_callback;
+    if (escapeCallback != undefined) {
+      this.setEscapeCallback(escapeCallback);
+    }
+    if (activateCallback != undefined) {
+      this.setActivitateCallback(activateCallback);
+    }
 
     // Add SearchEntry
     this.#entry = new Gtk.SearchEntry();
@@ -52,8 +56,8 @@ export class ISearchBar extends Gtk.SearchBar {
 
   #handleActivate = (source: Gtk.SearchEntry) => {
     console.debug("SearchEntry : activate : ");
-    if (this.#activate_callback) {
-      this.#activate_callback(source);
+    if (this.#activateCallback) {
+      this.#activateCallback(source);
     }
 
     // const toplevel = this.get_native();
@@ -75,8 +79,8 @@ export class ISearchBar extends Gtk.SearchBar {
         return true;
       }
 
-      if (this.#escape_callback) {
-        this.#escape_callback();
+      if (this.#escapeCallback) {
+        this.#escapeCallback();
       }
 
       // const toplevel = this.get_native();
@@ -116,6 +120,18 @@ export class ISearchBar extends Gtk.SearchBar {
     this.#searchText = widget.get_text();
     if (typeof callback === "function") {
       callback();
+    }
+  }
+
+  setEscapeCallback(callback: () => void) {
+    if (typeof callback === "function") {
+      this.#escapeCallback = callback;
+    }
+  }
+
+  setActivitateCallback(callback: (source: Gtk.SearchEntry) => void) {
+    if (typeof callback === "function") {
+      this.#activateCallback = callback;
     }
   }
 }
